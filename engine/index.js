@@ -13,6 +13,7 @@ export * from './bonus.js';
 export * from './bracket.js';
 export * from './ko.js';
 export * from './classifica.js';
+export * from './classifica-tennis.js';
 export * from './partite.js';
 export * from './speciali.js';
 

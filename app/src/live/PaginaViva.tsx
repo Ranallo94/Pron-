@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { messaggioErrore } from '../auth/servizio';
-import { sonoAdmin, type Competizione } from '../archivio/dati';
+import { leggiClassifica, leggiRisultati, sonoAdmin, type Competizione, type Risultati, type VoceClassifica } from '../archivio/dati';
+import { TabPronosticiTennis, TabTabellone } from '../archivio/Tennis';
 import { Compilazione } from './Compilazione';
 import { decidiIscrizione, leggiIscrizione, richiediIscrizione, richiesteInAttesa, type Richiesta, type StatoIscrizione } from './dati';
 import './live.css';
@@ -75,7 +76,10 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
       )}
       {iscr === 'in_attesa' && <p className="scheda">Richiesta inviata: aspetta l'approvazione di un amministratore.</p>}
       {iscr === 'rifiutato' && <p className="scheda">La tua richiesta non è stata accettata.</p>}
-      {iscr === 'approvato' && <Compilazione comp={comp} uid={uid} chiusa={chiusa} />}
+      {iscr === 'approvato' && !chiusa && <Compilazione comp={comp} uid={uid} chiusa={false} />}
+      {(iscr === 'approvato' || admin) && chiusa && comp.descrittore.draw?.length
+        ? <Torneo comp={comp} uid={uid} admin={admin} iscritto={iscr === 'approvato'} />
+        : iscr === 'approvato' && chiusa && <p className="muto">I pronostici non sono ancora aperti.</p>}
 
       {punti && (
         <details className="scheda">
@@ -88,5 +92,58 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
         </details>
       )}
     </section>
+  );
+}
+
+type Vista = 'classifica' | 'tabellone' | 'pronostici' | 'mio' | 'risultati';
+
+/** A pronostici chiusi: classifica, tabellone reale, schede di tutti, la propria e (admin) i risultati. */
+function Torneo({ comp, uid, admin, iscritto }: { comp: Competizione; uid: string; admin: boolean; iscritto: boolean }) {
+  const [vista, setVista] = useState<Vista>('classifica');
+  const [voci, setVoci] = useState<VoceClassifica[]>([]);
+  const [ris, setRis] = useState<Risultati | null>(null);
+  const [scelto, setScelto] = useState<string | null>(null);
+  const [errore, setErrore] = useState('');
+
+  // Si rilegge a ogni cambio di vista: dopo un risultato inserito la classifica è già aggiornata
+  useEffect(() => {
+    Promise.all([leggiClassifica(comp.id), leggiRisultati(comp.id)])
+      .then(([v, r]) => { setVoci(v); setRis(r); }).catch(e => setErrore(messaggioErrore(e)));
+  }, [comp.id, vista]);
+
+  const risultati = ris ?? ({ bracket: {} } as Risultati);
+  const viste: [Vista, string][] = [['classifica', 'Classifica'], ['tabellone', 'Tabellone'], ['pronostici', 'Pronostici']];
+  if (iscritto) viste.push(['mio', 'Il mio']);
+  if (admin) viste.push(['risultati', 'Risultati']);
+
+  return (
+    <>
+      <div className="viste" role="tablist">
+        {viste.map(([k, n]) => (
+          <button key={k} role="tab" aria-selected={vista === k} className={'turno-voce' + (vista === k ? ' attiva' : '')} onClick={() => setVista(k)}>{n}</button>
+        ))}
+      </div>
+      {errore && <p className="errore" role="alert">{errore}</p>}
+
+      {vista === 'classifica' && (voci.length === 0
+        ? <p className="muto">La classifica compare con i primi risultati.</p>
+        : (
+          <ol className="classifica">
+            {voci.map(v => (
+              <li key={v.sid} className={'voce' + (v.sid === uid ? ' mia' : '')}>
+                <span className="pos">{v.posizione}</span>
+                <button className="nome link-nudo" onClick={() => { setScelto(v.sid); setVista('pronostici'); }}>{v.nickname}</button>
+                <span className="punti">{v.totale}</span>
+              </li>
+            ))}
+          </ol>
+        ))}
+      {vista === 'tabellone' && <TabTabellone comp={comp} ris={risultati} />}
+      {vista === 'pronostici' && (voci.length === 0
+        ? <p className="muto">Le schede di tutti compaiono con i primi risultati.</p>
+        : <TabPronosticiTennis comp={comp} ris={risultati} voci={voci} mio={iscritto ? uid : null} scelto={scelto} setScelto={setScelto} />)}
+      {vista === 'mio' && <Compilazione comp={comp} uid={uid} chiusa />}
+      {vista === 'risultati' && <Compilazione comp={comp} uid={uid} chiusa={false} risultati />}
+    </>
   );
 }

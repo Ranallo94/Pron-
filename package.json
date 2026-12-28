@@ -12,13 +12,14 @@
     "app"
   ],
   "scripts": {
-    "test": "node --test engine/test/*.test.js scripts/importa/*.test.mjs scripts/championsito/*.test.mjs",
+    "test": "node --test engine/test/*.test.js scripts/importa/*.test.mjs scripts/championsito/*.test.mjs scripts/competizioni/*.test.mjs",
     "test:regole": "node scripts/prova-regole.mjs",
     "types": "npm run types -w engine",
     "dev": "npm run types && npm run dev -w app",
     "build": "npm run types && npm run build -w app",
     "typecheck": "npm run types && npm run typecheck -w app",
     "deploy": "npm run build && npx --yes firebase-tools@15 deploy --only firestore:rules,firestore:indexes,hosting",
+    "deploy:funzioni": "npm ci --prefix functions && npx --yes firebase-tools@15 deploy --only functions",
     "onedrive": "node scripts/esporta-onedrive.mjs"
   },
   "devDependencies": {

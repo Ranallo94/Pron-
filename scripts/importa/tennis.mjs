@@ -15,8 +15,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { calcolaPunteggioTotale, wimbledino, medusino } from '../../engine/index.js';
-import { toIso, ordinaEPosiziona, leggiEnvLocale, caricaPacchetto } from './comune.mjs';
+import { classificaTennis, wimbledino, medusino } from '../../engine/index.js';
+import { toIso, leggiEnvLocale, caricaPacchetto } from './comune.mjs';
 
 export const SITI = {
   wimbledino: {
@@ -32,27 +32,7 @@ export const SITI = {
   },
 };
 
-// Id dei bonus nei vecchi siti → id nel motore
-const BONUS_MOTORE = { most_aces: 'aces', most_breaks: 'breaks', most_tiebreaks: 'tiebreaks' };
-
 const arrayInMappa = (v) => (Array.isArray(v) ? Object.fromEntries(v.map(p => [p.id, p])) : (v || {}));
-
-/** Dal documento dei vecchi siti ({R128:{R128_01:{vincitore,set}}}) alla forma del motore ({…:{vincitore,dettaglio}}). */
-function bracketDoc(bracket) {
-  const out = {};
-  for (const [turno, partite] of Object.entries(bracket || {})) {
-    for (const [mid, m] of Object.entries(partite || {})) {
-      if (m && m.vincitore) (out[turno] ||= {})[mid] = { vincitore: m.vincitore, dettaglio: m.set ?? null };
-    }
-  }
-  return out;
-}
-
-function bonusMotore(bonus) {
-  const out = {};
-  for (const [k, v] of Object.entries(bonus || {})) if (BONUS_MOTORE[k] && v) out[BONUS_MOTORE[k]] = v;
-  return out;
-}
 
 /**
  * Trasforma l'export di un vecchio sito di tennis nel pacchetto di documenti Firestore di Pronò!.
@@ -90,29 +70,14 @@ export function trasformaTennis(exp, db, cfg) {
   // Risultati ufficiali
   const ris = exp.risultati || {};
   const annullati = (db.sostituiti || []).map(s => (typeof s === 'string' ? s : s.pid));
-  const risultatoMotore = { bracketDoc: bracketDoc(ris.bracket), bonus: bonusMotore(ris.bonus), annullati };
 
   // Classifica: ricalcolata col motore di Pronò!
-  const voci = Object.entries(storici).map(([sid, s]) => {
-    const pron = schede[`${sid}__principale`].dati;
-    const r = calcolaPunteggioTotale({
-      pronostico: { bracketDoc: bracketDoc(pron.bracket), bonus: bonusMotore(pron.bonus) },
-      risultato: risultatoMotore,
-      descrittoreTorneo: cfg.motore,
-    });
-    const bd = r.breakdown.bracketDoc || { esiti: 0, dettaglio: 0, dettagliEsatti: 0, perTurno: {} };
-    const bo = r.breakdown.bonus || { totale: 0, indovinati: 0 };
-    return {
-      sid, nickname: s.nickname, totale: r.totale, spareggio: r.spareggio,
-      dettaglio: {
-        esiti: { punti: bd.esiti },
-        set: { punti: bd.dettaglio, corretti: bd.dettagliEsatti },
-        bonus: { punti: bo.totale ?? 0, corretti: bo.indovinati ?? 0 },
-      },
-      perTurno: bd.perTurno,
-    };
+  const voci = classificaTennis({
+    schede: Object.entries(storici).map(([sid, st]) => ({ sid, nickname: st.nickname, dati: schede[`${sid}__principale`].dati })),
+    risultati: ris,
+    descrittore: cfg.motore,
+    annullati,
   });
-  ordinaEPosiziona(voci);
 
   // Confronto con la classifica che il vecchio sito aveva salvato
   const snap = exp.classifica_snapshot?.partecipanti || [];

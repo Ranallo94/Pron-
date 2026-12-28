@@ -51,6 +51,7 @@ export function documento(sorteggio) {
     categoria: 'sport',
     sport: 'tennis',
     formato: 'tabellone',
+    punteggio: 'medusino',
     stato: sorteggio ? 'pronostici_aperti' : 'iscrizioni_aperte',
     iscrizione: 'approvazione',
     visibilita: 'pubblica',

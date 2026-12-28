@@ -29,6 +29,7 @@ npm run test:regole    # prova le regole di sicurezza di Firestore con l'emulato
 npm run dev            # avvia l'app in locale (http://localhost:5173)
 npm run typecheck      # controllo dei tipi (genera prima i tipi del motore)
 npm run build          # compila l'app in app/dist
+npm run deploy:funzioni # pubblica le funzioni server (classifica); la prima volta: npm ci --prefix functions
 npm run onedrive       # copia i documenti nella cartella OneDrive (per leggerli dal telefono)
 ```
 

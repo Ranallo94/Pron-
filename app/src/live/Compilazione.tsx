@@ -2,13 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { giocatoriMatch, idMatch, pulisciPronostico, turniKO } from '@prono/engine';
 import { messaggioErrore } from '../auth/servizio';
 import type { Competizione, MatchTennis, Scheda } from '../archivio/dati';
-import { leggiMiaScheda, salvaScheda, type MiaScheda } from './dati';
+import { leggiMiaScheda, leggiRisultatiAdmin, salvaRisultati, salvaScheda, type MiaScheda } from './dati';
 
 const SET = ['3-0', '3-1', '3-2'];
 type Salvataggio = 'fermo' | 'attesa' | 'salvato' | 'errore';
 
-/** Compilazione del tabellone da 128: un turno per volta, salvataggio automatico. */
-export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: string; chiusa: boolean }) {
+/**
+ * Compilazione del tabellone da 128: un turno per volta, salvataggio automatico.
+ * Con `risultati` è la stessa schermata usata dall'admin per inserire gli esiti veri.
+ */
+export function Compilazione({ comp, uid, chiusa, risultati = false }: {
+  comp: Competizione; uid: string; chiusa: boolean; risultati?: boolean;
+}) {
   const giocatori = comp.descrittore.giocatori ?? {};
   const turni = useMemo(() => turniKO(128), []);
   const nomiTurni = useMemo(() => Object.fromEntries((comp.descrittore.turni ?? []).map(t => [t.id, t.nome])), [comp]);
@@ -22,8 +27,8 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    leggiMiaScheda(comp.id, uid).then(setScheda).catch(e => setErrore(messaggioErrore(e)));
-  }, [comp.id, uid]);
+    (risultati ? leggiRisultatiAdmin(comp.id) : leggiMiaScheda(comp.id, uid)).then(setScheda).catch(e => setErrore(messaggioErrore(e)));
+  }, [comp.id, uid, risultati]);
 
   const scrivi = useCallback(async () => {
     window.clearTimeout(timer.current);
@@ -31,7 +36,7 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
     if (!s) return;
     daSalvare.current = null;
     try {
-      await salvaScheda(comp.id, uid, s);
+      await (risultati ? salvaRisultati(comp.id, s) : salvaScheda(comp.id, uid, s));
       setErrore('');
       if (!daSalvare.current) setStato('salvato');
     } catch (e) {
@@ -39,7 +44,7 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
       setStato('errore');
       setErrore(messaggioErrore(e));
     }
-  }, [comp.id, uid]);
+  }, [comp.id, uid, risultati]);
 
   // Uscendo dalla pagina (o mettendo l'app in secondo piano) si salva subito quello che manca
   useEffect(() => {
@@ -52,7 +57,7 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
   if (!scheda) return errore ? <p className="errore">{errore}</p> : <p className="muto">Caricamento della tua scheda…</p>;
 
   const bracket = scheda.dati.bracket ?? {};
-  const fatte = (id: string) => Object.values(bracket[id] ?? {}).filter(m => m.vincitore && m.set).length;
+  const fatte = (id: string) => Object.values(bracket[id] ?? {}).filter(m => m.vincitore && (m.set || risultati)).length;
   const totaleFatte = turni.reduce((n, t) => n + fatte(t.id), 0);
   const bonus = comp.descrittore.bonus ?? [];
   const bonusFatti = bonus.filter(b => scheda.dati.bonus?.[b.id]).length;
@@ -85,7 +90,8 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
       </div>
       <progress max={127 + bonus.length} value={totaleFatte + bonusFatti} />
       {errore && <p className="errore" role="alert">{errore}</p>}
-      {finale && <p>Il tuo campione: <strong>{nome(finale)}</strong></p>}
+      {finale && <p>{risultati ? 'Campione' : 'Il tuo campione'}: <strong>{nome(finale)}</strong></p>}
+      {risultati && <p className="muto piccolo">Per un ritiro o un walkover scegli chi passa e lascia i set vuoti. La classifica si ricalcola da sola.</p>}
 
       <div className="turni" role="tablist">
         {turni.map(t => (
@@ -149,10 +155,10 @@ export function Compilazione({ comp, uid, chiusa }: { comp: Competizione; uid: s
         ))}
       </div>
 
-      <label className="casella">
+      {!risultati && <label className="casella">
         <input type="checkbox" disabled={chiusa} checked={scheda.visibile} onChange={e => cambia({ ...scheda, visibile: e.target.checked })} />
         <span>Mostra il mio tabellone agli altri iscritti anche prima della chiusura (alla chiusura diventa visibile comunque).</span>
-      </label>
+      </label>}
     </>
   );
 }

@@ -45,3 +45,15 @@ export async function salvaScheda(comp: string, uid: string, { dati, visibile }:
     uid, schedaId: 'principale', dati, visibile, aggiornatoIl: serverTimestamp(),
   });
 }
+
+/** Risultati ufficiali, nella stessa forma di una scheda: li scrive solo un admin. */
+export async function leggiRisultatiAdmin(comp: string): Promise<MiaScheda> {
+  const s = await getDoc(doc(db(), 'competizioni', comp, 'risultati', 'ufficiali'));
+  return { dati: s.exists() ? { bracket: s.data().bracket ?? {}, bonus: s.data().bonus ?? {} } : {}, visibile: false };
+}
+
+export async function salvaRisultati(comp: string, { dati }: MiaScheda): Promise<void> {
+  await setDoc(doc(db(), 'competizioni', comp, 'risultati', 'ufficiali'), {
+    bracket: dati.bracket ?? {}, bonus: dati.bonus ?? {}, aggiornatoIl: serverTimestamp(),
+  });
+}

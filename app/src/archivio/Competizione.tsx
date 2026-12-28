@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { messaggioErrore } from '../auth/servizio';
 import { TabPronosticiTennis, TabTabellone } from './Tennis';
 import { applicaTema } from './tema';
+import { PaginaViva } from '../live/PaginaViva';
 import {
   abbinati, leggiAbbinamenti, leggiClassifica, leggiCompetizione, leggiRisultati, leggiScheda, mioAbbinamento,
   sonoAdmin, togliAbbinamento,
@@ -84,6 +85,8 @@ export function PaginaCompetizione() {
 
   if (comp === undefined) return <p className="muto">Caricamento…</p>;
   if (!comp) return <section><h1>Competizione non trovata</h1><p className="muto">{errore}</p><Link to="/esplora">← Esplora</Link></section>;
+
+  if (!comp.archivio && utente) return <PaginaViva comp={comp} uid={utente.uid} />;
 
   const tennis = comp.descrittore.tipo === 'tennis-ko';
   const apriScheda = (sid: string) => { setScelto(sid); setTab('pronostici'); };

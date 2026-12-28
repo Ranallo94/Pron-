@@ -167,3 +167,33 @@ export function calcolaPunteggioBracketTurni(pronBracket, realeBracket, tabella,
   const indovinatiPerTurno = [...turni].reverse().map(t => perTurno[t.id].indovinati);
   return { totale: esiti + dettaglio, esiti, dettaglio, perTurno, indovinatiPerTurno, dettagliEsatti };
 }
+
+// ── COMPILAZIONE DEL PRONOSTICO ────────────────────────
+
+/**
+ * Toglie da un pronostico le scelte non più coerenti: se si cambia il vincitore di un match, chi era stato
+ * portato avanti ma non è più in quel ramo sparisce, turno dopo turno. Non modifica il documento passato.
+ *
+ * @param {object} p
+ * @param {number} p.dimensione
+ * @param {Array<{a,b}>} p.primoTurno  sorteggio
+ * @param {object} p.bracket  { [round]: { [mid]: {vincitore, …} } }
+ * @returns {{ bracket: object, fatti: number, totali: number }}
+ */
+export function pulisciPronostico({ dimensione, primoTurno, bracket }) {
+  const turni = turniKO(dimensione);
+  const pulito = {};
+  let fatti = 0;
+  for (const t of turni) {
+    for (let i = 0; i < t.matches; i++) {
+      const mid = idMatch(t.id, i);
+      const scelta = bracket?.[t.id]?.[mid];
+      if (!scelta?.vincitore) continue;
+      const { a, b } = giocatoriMatch(turni, primoTurno, pulito, t.id, i);
+      if (scelta.vincitore !== a && scelta.vincitore !== b) continue;
+      (pulito[t.id] ||= {})[mid] = { ...scelta };
+      fatti++;
+    }
+  }
+  return { bracket: pulito, fatti, totali: dimensione - 1 };
+}

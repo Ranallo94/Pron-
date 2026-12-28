@@ -18,7 +18,7 @@
     "dev": "npm run types && npm run dev -w app",
     "build": "npm run types && npm run build -w app",
     "typecheck": "npm run types && npm run typecheck -w app",
-    "deploy": "npm run build && npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes,hosting",
+    "deploy": "npm run build && npx --yes firebase-tools@15 deploy --only firestore:rules,firestore:indexes,hosting",
     "onedrive": "node scripts/esporta-onedrive.mjs"
   },
   "devDependencies": {

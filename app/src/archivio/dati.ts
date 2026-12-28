@@ -9,6 +9,8 @@ export interface PartitaGirone { id: string; giornata: number; casa: string; tra
 export interface GiocatoreTennis { nome: string; seed: number | null; naz: string; rank: number | null }
 export interface Descrittore {
   tipo: string;
+  /** Sorteggio del primo turno (tennis) */
+  draw?: { id: string; slotA: string; slotB: string }[];
   squadre: Squadra[];
   gironi: Record<string, { squadre: string[]; partite: PartitaGirone[] }>;
   /** Solo tornei di tennis a tabellone */
@@ -27,6 +29,11 @@ export interface Competizione {
   archivio?: boolean;
   descrizione?: string;
   tema?: unknown;
+  /** Solo competizioni dal vivo */
+  iscrizione?: 'libera' | 'approvazione';
+  scadenze?: Record<string, { toDate(): Date }>;
+  riaperte?: Record<string, boolean>;
+  pronosticiAperti?: boolean;
   dataInizio?: string;
   dataFine?: string;
   numeri?: { partecipanti: number; schede: number };

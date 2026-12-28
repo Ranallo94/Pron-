@@ -198,6 +198,8 @@ service cloud.firestore {
 
         // Le schede degli altri le leggono solo gli iscritti approvati (non chiunque abbia un account).
         // Eccezione: un ARCHIVIO (competizione conclusa importata dalle vecchie app) è visibile a tutti gli utenti attivi.
+        // La propria scheda non ancora creata si può chiedere (risponde "non c'è")
+        allow get: if attivo() && resource == null && proprietarioScheda();
         allow read: if attivo() && (resource.data.uid == request.auth.uid || adminComp(c)
           || compDoc(c).get('archivio', false) == true
           || (approvato(c)

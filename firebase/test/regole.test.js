@@ -397,6 +397,11 @@ describe('schede di pronostico', () => {
     await assertFails(scheda(utente('ana'), 'f1', 'ana'));
   });
 
+  test('la propria scheda non ancora creata si può chiedere; quella di un altro no', async () => {
+    await assertSucceeds(getDoc(doc(utente('carlo'), 'competizioni/f1/schede/carlo__principale')));
+    await assertFails(getDoc(doc(utente('carlo'), 'competizioni/f1/schede/bea__principale')));
+  });
+
   test('visibile deve essere un booleano', async () => {
     await assertFails(scheda(utente('ana'), 'f1', 'ana', { a: 1 }, { visibile: 'si' }));
   });

@@ -46,9 +46,10 @@ if (process.platform === 'win32') {
   env.JAVA_TOOL_OPTIONS = `${env.JAVA_TOOL_OPTIONS ? env.JAVA_TOOL_OPTIONS + ' ' : ''}-Djdk.net.unixdomain.tmpdir=${socketTmp}`;
 }
 
+// Versione 15: dalla 16 firebase-tools richiede Java 25
 const comando = 'npx';
 const args = [
-  '--yes', 'firebase-tools', 'emulators:exec', '--only', 'firestore', '--project', 'demo-prono',
+  '--yes', 'firebase-tools@15', 'emulators:exec', '--only', 'firestore', '--project', 'demo-prono',
   // tra virgolette: con shell:true gli argomenti si uniscono con spazi e il comando di test deve restare un blocco unico
   '"node --test firebase/test/*.test.js"',
 ];

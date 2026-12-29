@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { messaggioErrore } from '../auth/servizio';
 import { TabPronosticiTennis, TabTabellone } from './Tennis';
-import { TabGranPremi, TabPronosticiF1 } from './F1';
+import { PaginaFormulito } from '../formulito/Formulito';
 import { applicaTema } from './tema';
 import { PaginaViva } from '../live/PaginaViva';
 import {
@@ -53,7 +53,6 @@ export function PaginaCompetizione() {
   const [admin, setAdmin] = useState(false);
   const [tab, setTab] = useState<Tab>('classifica');
   const [scelto, setScelto] = useState<string | null>(null);
-  const [gp, setGp] = useState<string | null>(null);
   const [errore, setErrore] = useState('');
 
   const ricarica = async () => {
@@ -94,6 +93,17 @@ export function PaginaCompetizione() {
   const f1 = comp.descrittore.tipo === 'f1-stagione';
   const apriScheda = (sid: string) => { setScelto(sid); setTab('pronostici'); };
 
+  if (f1) {
+    return (
+      <section>
+        <p className="muto piccolo"><Link to="/esplora">← Esplora</Link></p>
+        <h1>{comp.nome}</h1>
+        {errore && <p className="errore" role="alert">{errore}</p>}
+        <PaginaFormulito comp={comp} voci={classifica} mio={mio} uid={utente?.uid ?? ''} ricarica={ricarica} />
+      </section>
+    );
+  }
+
   return (
     <section>
       <p className="muto piccolo"><Link to="/esplora">← Esplora</Link></p>
@@ -110,7 +120,7 @@ export function PaginaCompetizione() {
       </header>
 
       <div className="tabs" role="tablist">
-        {TABS.map(t => t.id !== 'risultati' ? t : { ...t, nome: tennis ? 'Tabellone' : f1 ? 'Gran Premi' : t.nome }).map(t => (
+        {TABS.map(t => t.id !== 'risultati' ? t : { ...t, nome: tennis ? 'Tabellone' : t.nome }).map(t => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} className={'tabs-voce' + (tab === t.id ? ' attiva' : '')}
             onClick={() => setTab(t.id)}>{t.nome}</button>
         ))}
@@ -121,8 +131,6 @@ export function PaginaCompetizione() {
         <TabClassifica comp={comp} voci={classifica} abbinamenti={abbinamenti} mio={mio} admin={admin}
           uid={utente?.uid ?? ''} apri={apriScheda} ricarica={ricarica} setErrore={setErrore} />
       )}
-      {f1 && tab === 'risultati' && <TabGranPremi comp={comp} apri={(sid, g) => { setGp(g); apriScheda(sid); }} />}
-      {f1 && tab === 'pronostici' && <TabPronosticiF1 comp={comp} voci={classifica} mio={mio} scelto={scelto} setScelto={setScelto} gpScelto={gp} setGp={setGp} />}
       {tab === 'risultati' && risultati && (tennis ? <TabTabellone comp={comp} ris={risultati} /> : <TabRisultati comp={comp} ris={risultati} />)}
       {tab === 'pronostici' && risultati && (tennis
         ? <TabPronosticiTennis comp={comp} ris={risultati} voci={classifica} mio={mio} scelto={scelto} setScelto={setScelto} />
@@ -163,7 +171,6 @@ function TabClassifica(p: {
               <span className="pos">{v.posizione}</span>
               <button className="nome link-nudo" onClick={() => p.apri(v.sid)}>{v.nickname}{dellAccount && <span className="spunta" title="Già abbinato a un account"> ✓</span>}</button>
               <span className="punti">
-                {v.dettaglio.oro && <span className="medaglie">🥇{v.dettaglio.oro.punti} 🥈{v.dettaglio.argento?.punti} 🥉{v.dettaglio.bronzo?.punti}</span>}
                 {v.totale}
               </span>
               {!p.mio && !dellAccount && (

@@ -1,0 +1,11 @@
+/* Adattamenti di Formulito dentro Pronò!: la testata e la barra stanno nella pagina, non fisse sullo schermo. */
+.formulito { min-height: 0; background: transparent; margin-top: 12px; }
+.formulito .app-header { position: static; height: auto; padding: 0 0 8px; background: transparent; border: 0; justify-content: space-between; }
+.formulito .header-comp-switch { flex: 1; }
+.formulito .header-comp-select { max-width: none; width: 100%; font-size: 15px; padding: 10px 12px; margin: 0; }
+.formulito .app-nav { position: static; display: grid; grid-template-columns: repeat(4, 1fr); height: auto; width: auto; padding: 0; border-radius: 12px; overflow: hidden; inset: auto; }
+.formulito .app-nav .nav-item { flex-direction: column; padding: 8px 2px; min-width: 0; margin: 0; width: auto; }
+.formulito .app-main { padding: 12px 0 0; margin: 0; max-width: none; }
+.formulito .tab { font-size: .85rem; flex-direction: row; }
+/* Archivio: niente modifiche (casco, scuderie) */
+.formulito [data-casco], .formulito [data-casco-edit], .formulito .sc-card { display: none !important; }

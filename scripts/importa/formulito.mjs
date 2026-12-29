@@ -8,11 +8,11 @@
  * Legge l'export fatto con `esporta-formulito.js` e i file f1_db_*.json dalla cartella Formulito.
  * PRIVACY: dei partecipanti entrano solo nickname e casco. Niente contatti né dati di pagamento.
  * PUNTEGGI: ogni GP si ricalcola col motore di Pronò! e si confronta con la classifica salvata dal sito.
- * CLASSIFICA DI STAGIONE: come l'albo d'oro di Formulito (ori, argenti, bronzi), a parità i punti totali.
+ * CLASSIFICA DI STAGIONE: punti totali sui GP; a parità ori, argenti e bronzi.
  */
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { calcolaPunteggioTotale, formulito, formulitoSprint } from '../../engine/index.js';
 import { toIso, confrontaSpareggio, leggiEnvLocale, caricaPacchetto } from './comune.mjs';
 
@@ -42,7 +42,7 @@ function posiziona(voci) {
  * @param {object} exp  export di esporta-formulito.js
  * @param {Record<string, object>} db  per ogni GP il suo f1_db_*.json
  */
-export function trasformaFormulito(exp, db) {
+export function trasformaFormulito(exp, db, registro = []) {
   const part = exp.partecipanti || {};
   const gpOrdinati = Object.entries(exp.competizioni || {}).sort(([, a], [, b]) => a.info.ordine - b.info.ordine);
 
@@ -99,16 +99,20 @@ export function trasformaFormulito(exp, db) {
 
     gp.push({
       id: gpId, nome: c.info.nome, nomeEsteso: c.info.nomeEsteso, sprint, data: dati.sessioni?.gara?.data ?? inizio,
+      ordine: c.info.ordine, circuito: c.info.circuito ?? null, scuderie: Object.keys(c.scuderie || {}).length > 0,
+      sessioni: dati.sessioni || {}, bonus: dati.bonus || [],
+      // Edizioni speciali (es. Kimi al GP del Messico): tema grafico ed etichetta, dal registro di Formulito
+      ...Object.fromEntries(['tema', 'edizione'].map(k => [k, registro.find(r => r.id === gpId)?.[k]]).filter(([, v]) => v)),
       piloti: Object.fromEntries(Object.entries(dati.piloti).map(([p, x]) => [p, { nome: x.nome, cognome: x.cognome, team: x.team, colore: x.colore || '' }])),
     });
     risultati[gpId] = {
       qualifica: ris.qualifica || {}, gara: ris.gara || {}, ...(sprint ? { sprint: ris.sprint || {} } : {}),
-      classifica: righe.map(({ spareggio: _s, ...v }) => v), scuderie, aggiornatoIl: toIso(ris.updatedAt),
+      classifica: righe, scuderie, aggiornatoIl: toIso(ris.updatedAt),
     };
   }
 
   const voci = [...stagione.values()].map(s => ({
-    sid: s.sid, nickname: s.nickname, totale: s.totale, spareggio: [s.oro, s.argento, s.bronzo, s.totale],
+    sid: s.sid, nickname: s.nickname, totale: s.totale, spareggio: [s.totale, s.oro, s.argento, s.bronzo],
     dettaglio: { oro: { punti: s.oro }, argento: { punti: s.argento }, bronzo: { punti: s.bronzo }, gp: { punti: s.giocati } },
     posizione: 0,
   }));
@@ -161,7 +165,8 @@ async function main() {
   const exp = JSON.parse(readFileSync(join(cartella, ultimo), 'utf8'));
   const db = Object.fromEntries(Object.entries(exp.competizioni).map(([id, c]) =>
     [id, JSON.parse(readFileSync(join(cartella, c.info.dbFile), 'utf8'))]));
-  const pacchetto = trasformaFormulito(exp, db);
+  const { COMPETIZIONI } = await import(pathToFileURL(join(cartella, 'js', 'competizioni.js')).href);
+  const pacchetto = trasformaFormulito(exp, db, COMPETIZIONI);
   console.log(`Export: ${ultimo}`);
   console.log(JSON.stringify(pacchetto._stat, null, 1));
 

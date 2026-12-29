@@ -1,0 +1,156 @@
+<div id="page-regolamento" class="page">
+        <div class="page-header">
+          <h2 class="page-title">📖 Regolamento</h2>
+          <span class="page-subtitle">Come si calcolano i punti</span>
+        </div>
+
+        
+        <div class="reg-section">
+          <div class="info-banner info-banner--blue" style="margin-bottom:12px">
+            <span>📌</span>
+            <span id="reg-intro-evento">Formulito è un test per il <strong>GP d'Italia 2026 a Monza</strong>. Niente tabellone: il pronostico è un <strong>ordinamento di tutti i piloti</strong> per Qualifiche e per Gara, più 6 bonus di gara.</span>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>🏁</span>
+            <span>Le regole di punteggio qui sotto sono le stesse per tutte le competizioni. Usa il selettore in alto per passare da una gara all'altra: pronostici, risultati e classifica sono indipendenti per ciascuna.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">🔒 Quando si chiudono i pronostici</h3>
+          <div class="info-banner info-banner--yellow">
+            <span>⏰</span>
+            <span>C'è un <strong>unico blocco</strong> per tutte le schede del weekend (Qualifiche, Gara e — dove prevista — Sprint): si chiudono tutte insieme, nello stesso istante, <strong>all'inizio della prima sessione in programma</strong>. Nei weekend normali è l'inizio delle Qualifiche; nei weekend Sprint è l'inizio della Sprint stessa, che si corre prima. Non è possibile modificare una scheda dopo aver visto il risultato di una sessione precedente dello stesso weekend: sapere un risultato darebbe un vantaggio sleale sulle previsioni successive. Per questo tutte le schede vanno compilate e salvate <strong>prima</strong> che inizi la prima sessione del weekend.</span>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>💡</span>
+            <span>L'apertura/chiusura è gestita dall'admin con un unico interruttore nel pannello Sistema. Finché è "aperto" puoi correggere tutte le schede quante volte vuoi; appena viene chiuso, diventano di sola lettura.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">⚡ Sprint</h3>
+          <p class="reg-desc-block">Presente solo nei weekend con gara Sprint (es. Singapore), che si corre <strong>prima</strong> delle Qualifiche del weekend. A differenza di Qualifiche e Gara, qui si pronosticano <strong>solo i primi 8 piloti all'arrivo</strong> — gli unici che guadagnano punti nella Sprint ufficiale.</p>
+          <div class="reg-table-wrap">
+            <table class="reg-table">
+              <thead><tr><th>Posizione</th><th>Punti Sprint ufficiali (se esatta)</th></tr></thead>
+              <tbody>
+                <tr><td><span class="reg-label">P1</span></td><td><span class="reg-pts reg-pts--xl">8 pt</span></td></tr>
+                <tr><td><span class="reg-label">P2</span></td><td><span class="reg-pts reg-pts--l">7 pt</span></td></tr>
+                <tr><td><span class="reg-label">P3</span></td><td><span class="reg-pts reg-pts--l">6 pt</span></td></tr>
+                <tr><td><span class="reg-label">P4</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">P5</span></td><td><span class="reg-pts reg-pts--m">4 pt</span></td></tr>
+                <tr><td><span class="reg-label">P6</span></td><td><span class="reg-pts reg-pts--s">3 pt</span></td></tr>
+                <tr><td><span class="reg-label">P7</span></td><td><span class="reg-pts reg-pts--s">2 pt</span></td></tr>
+                <tr><td><span class="reg-label">P8</span></td><td><span class="reg-pts reg-pts--s">1 pt</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>➕</span>
+            <span><strong>+1 pt</strong> se avevi previsto il pilota a podio Sprint (P1-P3) ed è arrivato realmente a podio (non serve la posizione esatta).</span>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>💡</span>
+            <span>A differenza di Gara e Qualifiche, in Sprint non si pronosticano tutti i 22 piloti: bastano gli 8 che contano ai fini del punteggio ufficiale.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">🏁 Qualifiche</h3>
+          <p class="reg-desc-block">Per ogni pilota, si confronta la posizione che hai previsto con quella reale in griglia:</p>
+          <div class="reg-table-wrap">
+            <table class="reg-table">
+              <thead><tr><th>Scarto dalla posizione reale</th><th>Punti per pilota</th></tr></thead>
+              <tbody>
+                <tr class="reg-row-highlight"><td><span class="reg-label">Pole position (P1) esatta</span></td><td><span class="reg-pts reg-pts--xl">10 pt</span></td></tr>
+                <tr><td><span class="reg-label">Qualsiasi altra posizione esatta</span></td><td><span class="reg-pts reg-pts--m">3 pt</span></td></tr>
+                <tr><td><span class="reg-label">Scarto di esattamente 1 posizione</span></td><td><span class="reg-pts reg-pts--s">1 pt</span></td></tr>
+                <tr><td><span class="reg-label">Altro scarto</span></td><td><span class="reg-pts reg-pts--s">0 pt</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>💡</span>
+            <span>Si somma su tutti i 22 piloti pronosticati.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">🏆 Gara</h3>
+          <p class="reg-desc-block">Per ogni pilota, si confronta la posizione che hai previsto all'arrivo con quella reale. Si sommano (cumulabili sullo stesso pilota) fino a tre contributi:</p>
+          <div class="reg-table-wrap">
+            <table class="reg-table">
+              <thead><tr><th>Posizione</th><th>Punti F1 ufficiali (se esatta)</th></tr></thead>
+              <tbody>
+                <tr><td><span class="reg-label">P1</span></td><td><span class="reg-pts reg-pts--xl">25 pt</span></td></tr>
+                <tr><td><span class="reg-label">P2</span></td><td><span class="reg-pts reg-pts--l">18 pt</span></td></tr>
+                <tr><td><span class="reg-label">P3</span></td><td><span class="reg-pts reg-pts--l">15 pt</span></td></tr>
+                <tr><td><span class="reg-label">P4</span></td><td><span class="reg-pts reg-pts--m">12 pt</span></td></tr>
+                <tr><td><span class="reg-label">P5</span></td><td><span class="reg-pts reg-pts--m">10 pt</span></td></tr>
+                <tr><td><span class="reg-label">P6</span></td><td><span class="reg-pts reg-pts--s">8 pt</span></td></tr>
+                <tr><td><span class="reg-label">P7</span></td><td><span class="reg-pts reg-pts--s">6 pt</span></td></tr>
+                <tr><td><span class="reg-label">P8</span></td><td><span class="reg-pts reg-pts--s">4 pt</span></td></tr>
+                <tr><td><span class="reg-label">P9</span></td><td><span class="reg-pts reg-pts--s">2 pt</span></td></tr>
+                <tr><td><span class="reg-label">P10</span></td><td><span class="reg-pts reg-pts--s">1 pt</span></td></tr>
+                <tr><td><span class="reg-label">P11 e oltre</span></td><td><span class="reg-pts reg-pts--s">0 pt</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>➕</span>
+            <span><strong>+3 pt</strong> se avevi previsto il pilota a podio (P1-P3) ed è arrivato realmente a podio (non serve la stessa posizione esatta).<br>
+            <strong>+1 pt</strong> se avevi previsto il pilota a punti (P1-P10) ed è arrivato realmente a punti.</span>
+          </div>
+          <div class="info-banner" style="margin-top:10px">
+            <span>💡</span>
+            <span>Si somma su tutti i 22 piloti pronosticati.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">🎯 Bonus di gara</h3>
+          <div class="reg-table-wrap">
+            <table class="reg-table">
+              <thead><tr><th>Pronostico</th><th>Punti</th></tr></thead>
+              <tbody>
+                <tr><td><span class="reg-label">🏁 Giro più veloce</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">🔧 Pit stop più veloce</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">🛞 Più giri con la stessa gomma</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">🚩 Primo ritirato (DNF)</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">📈 Maggior guadagno posizioni in gara</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+                <tr><td><span class="reg-label">🚨 Numero ingressi Safety Car</span><span class="reg-desc">Numero esatto (nessun punteggio parziale)</span></td><td><span class="reg-pts reg-pts--m">5 pt</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-banner info-banner--yellow" style="margin-top:10px">
+            <span>📢</span>
+            <span>Assegnati dall'admin a fine gara, in base ai dati ufficiali del weekend.</span>
+          </div>
+        </div>
+
+        
+        <div class="reg-section">
+          <h3 class="reg-section-title">⚖️ Criteri di spareggio</h3>
+          <p class="reg-desc-block">Essendo un test a evento singolo, in caso di parità il criterio è semplice:</p>
+          <ol class="reg-spareggio-list">
+            <li>Chi ha indovinato il vincitore della gara</li>
+            <li>Chi ha indovinato la pole position</li>
+            <li>Chi ha indovinato più bonus di gara</li>
+          </ol>
+        </div>
+
+        
+        <div class="reg-section">
+          <div class="info-banner info-banner--yellow">
+            <span>📌</span>
+            <span><strong>NB:</strong> tutte le schede del weekend si chiudono insieme, automaticamente, all'inizio della prima sessione in programma — non puoi modificare una scheda dopo aver visto il risultato di una sessione precedente dello stesso weekend.</span>
+          </div>
+        </div>
+
+      </div>

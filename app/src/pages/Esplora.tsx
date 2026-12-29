@@ -1,65 +1,38 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CATALOGO, ETICHETTA_FORMATO } from '../domain/catalogo';
-import { elencoCompetizioni, type Competizione } from '../archivio/dati';
-import { firebaseConfigurato } from '../firebase';
+import { useState } from 'react';
+import { Campo, sportDi, type Sport } from '../design/Campo';
+import { Locandina } from '../design/Locandina';
+import { useVetrina } from '../design/vetrina';
+import { CATALOGO } from '../domain/catalogo';
+
+const FILTRI: [Sport | 'tutti', string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Formula 1']];
 
 export function Esplora() {
-  const [comp, setComp] = useState<Competizione[]>([]);
-  const [caricata, setCaricata] = useState(!firebaseConfigurato);
-
-  useEffect(() => {
-    if (!firebaseConfigurato) return;
-    elencoCompetizioni().then(setComp).catch(() => setComp([])).finally(() => setCaricata(true));
-  }, []);
-
-  const archivi = comp.filter(c => c.archivio);
-  const attive = comp.filter(c => !c.archivio);
+  const vetrina = useVetrina();
+  const [filtro, setFiltro] = useState<Sport | 'tutti'>('tutti');
+  const passa = (sport?: string) => filtro === 'tutti' || sportDi(sport) === filtro;
+  const elenco = (vetrina ?? []).filter(v => passa(v.comp.sport));
+  const attive = elenco.filter(v => !v.comp.archivio);
+  const archivi = elenco.filter(v => v.comp.archivio);
 
   return (
     <section>
       <h1>Esplora</h1>
-      <p className="muto">Scegli una competizione e gioca con i tuoi amici.</p>
+      <div className="filtri" role="tablist">
+        {FILTRI.map(([k, n]) => (
+          <button key={k} role="tab" aria-selected={filtro === k} className={filtro === k ? 'attivo' : ''} onClick={() => setFiltro(k)}>{n}</button>
+        ))}
+      </div>
 
-      {attive.length > 0 && (
-        <>
-          <h2>In corso</h2>
-          <ul className="lista">
-            {attive.map(c => (
-              <li key={c.id}><Link to={`/c/${c.id}`} className="scheda blocco"><strong>{c.nome}</strong><span className="muto">{c.descrizione}</span></Link></li>
-            ))}
-          </ul>
-        </>
-      )}
+      {vetrina === null && <div className="locandina attesa" aria-label="Caricamento" />}
+      {attive.length > 0 && <><h2>Si gioca ora</h2><div className="scaffale">{attive.map(v => <Locandina key={v.comp.id} v={v} />)}</div></>}
+      {archivi.length > 0 && <><h2>Già disputate</h2><div className="scaffale">{archivi.map(v => <Locandina key={v.comp.id} v={v} />)}</div></>}
 
-      {archivi.length > 0 && (
-        <>
-          <h2>Archivio</h2>
-          <p className="muto piccolo">Le competizioni già concluse, con classifiche, risultati e pronostici.</p>
-          <ul className="lista">
-            {archivi.map(c => (
-              <li key={c.id}>
-                <Link to={`/c/${c.id}`} className="scheda blocco">
-                  <div className="riga"><strong>{c.nome}</strong><span className="etichetta">Concluso</span></div>
-                  <span className="muto">{c.descrizione} · {c.numeri?.partecipanti ?? '?'} partecipanti</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {caricata && comp.length === 0 && firebaseConfigurato && <p className="muto">Nessuna competizione disponibile al momento.</p>}
-
-      <h2>In arrivo</h2>
-      <ul className="lista">
-        {CATALOGO.map(c => (
-          <li key={c.id} className="scheda">
-            <div className="riga">
-              <strong>{c.nome}</strong>
-              <span className="etichetta">{ETICHETTA_FORMATO[c.formato]}</span>
-            </div>
-            <span className="muto">{c.sport}</span>
-            <p>{c.descrizione}</p>
+      <h2>In cantiere</h2>
+      <ul className="cantiere">
+        {CATALOGO.filter(c => passa(c.sport)).map(c => (
+          <li key={c.id}>
+            <Campo sport={sportDi(c.sport)} />
+            <div><strong>{c.nome}</strong><span className="muto">{c.descrizione}</span></div>
           </li>
         ))}
       </ul>

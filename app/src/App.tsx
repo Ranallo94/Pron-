@@ -10,13 +10,14 @@ import { firebaseConfigurato } from './firebase';
 import { useAuth } from './auth/AuthProvider';
 import { Accesso, ScegliNickname, VerificaEmail } from './auth/Schermate';
 import { Menu } from './Menu';
+import { Icona } from './design/Icone';
 
 // Le quattro sezioni della piattaforma (CLAUDE.md → "Struttura app").
 const SEZIONI = [
-  { to: '/', etichetta: 'Home', icona: '🏠', fine: true },
-  { to: '/esplora', etichetta: 'Esplora', icona: '🧭' },
-  { to: '/profilo', etichetta: 'Profilo', icona: '🏅' },
-  { to: '/impostazioni', etichetta: 'Impostazioni', icona: '⚙️' },
+  { to: '/', etichetta: 'Home', icona: 'home' as const, fine: true },
+  { to: '/esplora', etichetta: 'Esplora', icona: 'esplora' as const },
+  { to: '/profilo', etichetta: 'Profilo', icona: 'profilo' as const },
+  { to: '/impostazioni', etichetta: 'Impostazioni', icona: 'impostazioni' as const },
 ] as const;
 
 function Corpo() {
@@ -86,7 +87,7 @@ export function App() {
         <nav className="tabbar" aria-label="Sezioni">
           {SEZIONI.map(s => (
             <NavLink key={s.to} to={s.to} end={'fine' in s} className={({ isActive }) => 'tab' + (isActive ? ' attiva' : '')}>
-              <span className="tab-icona" aria-hidden="true">{s.icona}</span>
+              <Icona nome={s.icona} size={22} />
               <span>{s.etichetta}</span>
             </NavLink>
           ))}

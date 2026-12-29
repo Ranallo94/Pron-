@@ -6,6 +6,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import './styles.css';
+import './design/arena.css';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthProvider';
 

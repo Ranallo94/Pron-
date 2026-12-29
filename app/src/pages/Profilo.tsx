@@ -42,7 +42,6 @@ export function Profilo() {
     return () => { vivo = false; };
   }, [utente]);
 
-  const podi = parte?.filter(p => p.voce.posizione <= 3).length ?? 0;
   const migliore = parte?.length ? Math.min(...parte.map(p => p.voce.posizione)) : null;
   // Percentile: 100 = primo, 0 = ultimo. La media su più competizioni dice quanto si sta sopra la metà classifica.
   const percentile = parte?.length
@@ -53,8 +52,7 @@ export function Profilo() {
 
   return (
     <section>
-      <h1>Profilo</h1>
-      {profilo && <p className="muto">{profilo.nickname}</p>}
+      <h1 className="profilo-nome">{profilo?.nickname ?? 'Profilo'}</h1>
 
       {parte === null && <p className="muto">Caricamento delle statistiche…</p>}
 
@@ -71,13 +69,21 @@ export function Profilo() {
 
       {parte && parte.length > 0 && (
         <>
-          <div className="tessere">
-            <div className="tessera"><span className="numero">{parte.length}</span><span className="muto piccolo">competizioni</span></div>
-            <div className="tessera"><span className="numero">{podi}</span><span className="muto piccolo">podi</span></div>
-            <div className="tessera"><span className="numero">{migliore}º</span><span className="muto piccolo">miglior piazzamento</span></div>
-            <div className="tessera"><span className="numero">{percentile}%</span><span className="muto piccolo">posizione media¹</span></div>
+          {/* La bacheca come podio: quante volte primo, secondo, terzo */}
+          <div className="profilo-podio">
+            {[2, 1, 3].map(n => (
+              <div key={n} className={`gradino g${n}${parte.some(p => p.voce.posizione === n) ? '' : ' zero'}`}>
+                <span className="chi">{n === 1 ? 'Primo' : n === 2 ? 'Secondo' : 'Terzo'}</span>
+                <span className="base"><b>{parte.filter(p => p.voce.posizione === n).length}</b></span>
+              </div>
+            ))}
           </div>
-          <p className="muto piccolo">¹ 100% = primo in classifica, 50% = a metà, 0% = ultimo; media tra le competizioni.</p>
+          <div className="bacheca-breve">
+            <span><b>{parte.length}</b>competizioni</span>
+            <span><b>{migliore}º</b>il tuo meglio</span>
+            <span><b>{percentile}%</b>posizione media</span>
+          </div>
+          <p className="muto piccolo">Posizione media: 100% è primo in classifica, 0% ultimo.</p>
 
           {segniTot.totale > 0 && (
             <div className="scheda">

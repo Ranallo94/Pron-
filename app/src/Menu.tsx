@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { elencoCompetizioni, type Competizione } from './archivio/dati';
 import { firebaseConfigurato } from './firebase';
+import { Icona } from './design/Icone';
 
 const SEZIONI = [
-  { to: '/', etichetta: 'Home', icona: '🏠', fine: true },
-  { to: '/esplora', etichetta: 'Esplora', icona: '🧭' },
-  { to: '/profilo', etichetta: 'Profilo', icona: '🏅' },
-  { to: '/impostazioni', etichetta: 'Impostazioni', icona: '⚙️' },
+  { to: '/', etichetta: 'Home', icona: 'home' as const, fine: true },
+  { to: '/esplora', etichetta: 'Esplora', icona: 'esplora' as const },
+  { to: '/profilo', etichetta: 'Profilo', icona: 'profilo' as const },
+  { to: '/impostazioni', etichetta: 'Impostazioni', icona: 'impostazioni' as const },
 ] as const;
 
 /**
@@ -66,7 +67,7 @@ export function Menu({ aperto, chiudi }: { aperto: boolean; chiudi: () => void }
           {SEZIONI.map(s => (
             <li key={s.to}>
               <NavLink to={s.to} end={'fine' in s} className={({ isActive }) => 'menu-voce' + (isActive ? ' attiva' : '')}>
-                <span aria-hidden="true">{s.icona}</span> {s.etichetta}
+                <Icona nome={s.icona} size={20} /> {s.etichetta}
               </NavLink>
             </li>
           ))}

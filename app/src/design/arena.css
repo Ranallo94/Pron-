@@ -1,0 +1,104 @@
+/* "Arena": la serata allo stadio. Riflettori dall'alto, linee di campo, il tabellone del marchio. */
+
+/* Luce dei riflettori su tutta l'app: due fasci dagli angoli, nel colore d'accento della competizione aperta */
+body {
+  background:
+    radial-gradient(120% 60% at 0% -10%, color-mix(in srgb, var(--arancio) 16%, transparent), transparent 60%),
+    radial-gradient(100% 55% at 100% -5%, rgba(111, 156, 255, .22), transparent 62%),
+    var(--blu);
+  background-attachment: fixed;
+}
+h1 { letter-spacing: -.02em; line-height: 1.1; }
+
+/* ── Home: l'evento che si aspetta ── */
+.eroe { display: grid; gap: 10px; padding: 6px 0 4px; }
+.saluto { color: var(--muto); }
+.eroe h1 { font-size: clamp(2.6rem, 13vw, 4rem); line-height: .95; letter-spacing: -.035em; text-wrap: balance; margin: 0; }
+.conto { display: flex; gap: 22px; }
+.conto span { display: grid; color: var(--muto); font-size: .8rem; }
+.conto b {
+  font-family: 'Space Grotesk', sans-serif; font-size: 2.6rem; line-height: 1.05; color: var(--arancio);
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 22px color-mix(in srgb, var(--arancio) 55%, transparent);
+}
+.eroe-nota { color: var(--muto); font-size: .92rem; max-width: 34ch; }
+.bottone.grande { display: block; text-align: center; text-decoration: none; padding: 15px; font-size: 1.05rem; box-shadow: 0 10px 28px -10px var(--arancio); }
+
+.tabellone-eroe { width: 100%; height: auto; margin: 6px 0; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tabellone-eroe .linee { stroke: color-mix(in srgb, var(--blu-bordo) 90%, #fff); stroke-width: 1.6; }
+.tabellone-eroe .percorso { stroke: var(--arancio); stroke-width: 3.2; stroke-dasharray: 1; animation: accendi 2.4s .3s cubic-bezier(.5, 0, .2, 1) both; }
+.tabellone-eroe .alone { stroke: var(--arancio); stroke-width: 11; opacity: .22; stroke-dasharray: 1; animation: accendi 2.4s .3s cubic-bezier(.5, 0, .2, 1) both; }
+.tabellone-eroe .vetta circle { fill: var(--arancio); stroke: none; }
+.tabellone-eroe .vetta path { fill: var(--su-accento); stroke: none; }
+.tabellone-eroe .vetta { animation: arriva .5s 2.6s cubic-bezier(.2, 1.6, .4, 1) both; transform-box: view-box; }
+@keyframes accendi { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes arriva { from { opacity: 0; } to { opacity: 1; } }
+
+.bacheca-breve {
+  display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 4px; padding: 14px 0; text-decoration: none; color: var(--muto);
+  border-block: 1px solid var(--blu-bordo); font-size: .76rem; text-align: center;
+}
+.bacheca-breve b { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; color: var(--testo); }
+
+/* ── Locandine ── */
+.scaffale { display: grid; gap: 16px; margin-top: 12px; }
+.locandina {
+  --l-sfondo: var(--blu-superficie); --l-fondo: var(--blu); --l-accento: var(--arancio); --l-muto: var(--muto); --l-testo: var(--testo); --l-su: var(--su-accento);
+  position: relative; display: grid; gap: 14px; overflow: hidden; padding: 18px 16px 0; text-decoration: none; color: var(--l-testo);
+  border-radius: 20px; min-height: 120px;
+  background: radial-gradient(90% 90% at 90% 0%, color-mix(in srgb, var(--l-accento) 26%, transparent), transparent 65%), linear-gradient(160deg, var(--l-sfondo), var(--l-fondo));
+  box-shadow: 0 18px 30px -22px #000, inset 0 1px 0 color-mix(in srgb, var(--l-testo) 14%, transparent);
+}
+.locandina .campo { position: absolute; right: -28px; top: -14px; width: 66%; height: 140px; transform: rotate(-9deg); opacity: .34; }
+.campo { fill: none; stroke: var(--l-accento, var(--arancio)); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.campo .asfalto { opacity: .35; }
+.locandina .campo.pista { right: 6px; top: 8px; width: 44%; height: 104px; transform: none; opacity: .8; }
+.locandina-testa { position: relative; }
+.locandina h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; line-height: 1.05; letter-spacing: -.02em; max-width: 11ch; }
+.locandina-testa p { color: var(--l-muto); font-size: .85rem; margin-top: 4px; }
+.gradini { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: end; list-style: none; }
+.gradino { display: grid; gap: 4px; text-align: center; min-width: 0; }
+.gradino .chi { font-size: .76rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gradino .base {
+  display: grid; place-items: start center; padding-top: 6px; border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--l-testo) 11%, transparent); font-family: 'Space Grotesk', sans-serif;
+}
+.g1 .base { height: 64px; background: var(--l-accento); color: var(--l-su); }
+.g2 .base { height: 46px; }
+.g3 .base { height: 34px; }
+.gradino.io .chi { color: var(--l-accento); }
+.locandina-mia { margin: -14px -16px 0; padding: 9px 16px; font-size: .82rem; font-weight: 600; background: rgba(0, 0, 0, .34); }
+.locandina:not(:has(.gradini)) { padding-bottom: 18px; }
+.locandina.attesa { min-height: 180px; margin-top: 12px; opacity: .5; }
+
+/* ── Esplora ── */
+.filtri { display: flex; gap: 8px; margin: 14px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.filtri button { font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; padding: 9px 16px; border-radius: 999px; border: 0; background: var(--blu-superficie); color: var(--muto); white-space: nowrap; }
+.filtri button.attivo { background: var(--testo); color: var(--blu); }
+.cantiere { list-style: none; margin-top: 8px; }
+.cantiere li { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--blu-bordo); }
+.cantiere .campo { width: 76px; height: 52px; opacity: .85; }
+.cantiere .campo.pista path + path { stroke-width: 12px; stroke-dasharray: none; }
+.cantiere div { display: grid; }
+.cantiere .muto { font-size: .82rem; line-height: 1.4; }
+
+/* ── Barra in basso: sospesa, la sezione attiva si accende ── */
+.tabbar {
+  left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px); height: 62px; padding: 6px; gap: 4px;
+  border-radius: 20px; border: 1px solid var(--blu-bordo); background: color-mix(in srgb, var(--blu-superficie) 84%, transparent);
+  backdrop-filter: blur(14px); box-shadow: 0 16px 34px -14px #000;
+}
+.tab { border-radius: 14px; font-size: .68rem; }
+.tab.attiva { background: var(--arancio); color: var(--su-accento); }
+.app-main { padding-bottom: 108px; }
+
+/* ── Profilo ── */
+.profilo-podio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: end; margin-top: 18px; text-align: center; }
+.profilo-podio .gradino .base { font-size: 1.6rem; }
+.profilo-podio .g1 .base { height: 108px; background: var(--arancio); color: var(--su-accento); box-shadow: 0 -12px 34px -14px var(--arancio); }
+.profilo-podio .g2 .base { height: 80px; background: var(--blu-superficie); }
+.profilo-podio .g3 .base { height: 60px; background: var(--blu-superficie); }
+.profilo-podio .gradino.zero .base { height: 60px; background: var(--blu-superficie); color: var(--muto); box-shadow: none; }
+.profilo-nome { font-size: clamp(2rem, 10vw, 3rem); }
+
+@media (min-width: 620px) { .scaffale { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (prefers-reduced-motion: reduce) { .tabellone-eroe * { animation: none !important; } }

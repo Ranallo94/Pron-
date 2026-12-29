@@ -44,7 +44,7 @@ export function Home() {
         )}
         <TabelloneEroe />
         {aperta
-          ? <Link className="bottone grande" to={`/c/${PROSSIMO.id}`}>Compila il tuo tabellone</Link>
+          ? <Link className="bottone grande" to={`/c/${PROSSIMO.id}`}>{aperta.comp.descrittore.draw?.length ? 'Compila il tuo tabellone' : 'Iscriviti a Cangurito'}</Link>
           : <p className="eroe-nota">Le iscrizioni aprono presto. Il tabellone da 128 esce qualche giorno prima del via.</p>}
       </div>
 

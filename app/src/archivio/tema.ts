@@ -30,10 +30,16 @@ const BLU_GIALLO: Tema = {
   accento: '#f2e63d', suAccento: '#06182b', secondario: '#1d6fb8', testo: '#eef4fa', muto: '#8fa9c4',
 };
 
+// Cangurito: il blu del campo di Melbourne, con il giallo della pallina
+export const CANGURITO: Tema = {
+  sfondo: '#0a3d85', superficie: '#1253a8', superficie2: '#1763c4', bordo: '#3a82da', accento: '#ffd12e', suAccento: '#04213f', secondario: '#3fd0f5', testo: '#ffffff', muto: '#bfe0ff',
+};
+
 export const TEMI_PREDEFINITI: Record<string, Tema> = {
   'mondialito-2026': VERDE_ORO,
   'wimbledino-2026': VIOLA_LIME,  // la vecchia app andò online verde e oro; il viola/lime fu progettato e mai usato
   'medusino-2026': BLU_GIALLO,
+  'australian-open-2027': CANGURITO,
 };
 
 const VARIABILI: [string, keyof Tema][] = [

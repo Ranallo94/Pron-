@@ -4,9 +4,11 @@ import { useAuth } from '../auth/AuthProvider';
 import { Locandina } from '../design/Locandina';
 import { TabelloneEroe } from '../design/TabelloneEroe';
 import { useVetrina } from '../design/vetrina';
+import { Campo } from '../design/Campo';
+import cangurito from '../design/cangurito.webp';
 
 /** Prossimo appuntamento annunciato: il tabellone principale degli Australian Open (11:00 a Melbourne). */
-const PROSSIMO = { id: 'australian-open-2027', nome: 'Australian Open', quando: Date.parse('2027-01-17T00:00:00Z') };
+const PROSSIMO = { id: 'australian-open-2027', nome: 'Cangurito', quando: Date.parse('2027-01-17T00:00:00Z') };
 
 function useManca(traguardo: number) {
   const [ora, setOra] = useState(() => Date.now());
@@ -26,9 +28,13 @@ export function Home() {
 
   return (
     <section className="home">
-      <div className="eroe">
-        <p className="saluto">{profilo ? `Ciao ${profilo.nickname}` : 'Benvenuto'}</p>
+      <p className="saluto">{profilo ? `Ciao ${profilo.nickname}` : 'Benvenuto'}</p>
+      {/* Il torneo ha i suoi colori (il blu del campo di Melbourne) e la sua mascotte; il resto dell'app resta Pronò! */}
+      <div className="eroe cangurito">
+        <Campo sport="tennis" />
+        <img className="mascotte" src={cangurito} alt="Il canguro di Cangurito con racchetta e coppa" width="628" height="720" />
         <h1>{PROSSIMO.nome}</h1>
+        <p className="eroe-luogo">Melbourne, dal 17 gennaio</p>
         {manca.finito ? <p className="eroe-nota">Il torneo è cominciato.</p> : (
           <div className="conto" role="timer" aria-label={`Mancano ${manca.giorni} giorni, ${manca.ore} ore e ${manca.minuti} minuti`}>
             <span><b>{manca.giorni}</b>giorni</span>

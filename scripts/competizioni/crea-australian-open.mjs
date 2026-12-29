@@ -47,7 +47,8 @@ export function documento(sorteggio) {
   const giocatori = Object.fromEntries(Object.entries(sorteggio?.giocatori || {}).map(([id, g]) =>
     [id, { nome: g.nome, seed: g.seed ?? null, naz: g.naz || '', rank: g.rank ?? null }]));
   return {
-    nome: 'Australian Open 2027',
+    // Il nome di gioco è "Cangurito" (come Wimbledino e Medusino): niente marchi nel nome
+    nome: 'Cangurito 2027',
     categoria: 'sport',
     sport: 'tennis',
     formato: 'tabellone',
@@ -57,10 +58,10 @@ export function documento(sorteggio) {
     visibilita: 'pubblica',
     archivio: false,
     pronosticiAperti: Boolean(sorteggio),
-    descrizione: 'Melbourne · singolare maschile',
+    descrizione: 'Melbourne · tennis, singolare maschile',
     dataInizio: '2027-01-17',
     dataFine: '2027-01-31',
-    tema: { sfondo: '#06203f', superficie: '#0c3060', superficie2: '#123b73', bordo: '#24508c', accento: '#3fd0f5', suAccento: '#04182e', secondario: '#0091d2', testo: '#f2f8ff', muto: '#98b4d6' },
+    tema: { sfondo: '#0a3d85', superficie: '#1253a8', superficie2: '#1763c4', bordo: '#3a82da', accento: '#ffd12e', suAccento: '#04213f', secondario: '#3fd0f5', testo: '#ffffff', muto: '#bfe0ff' },
     descrittore: {
       tipo: 'tennis-ko',
       giocatori,

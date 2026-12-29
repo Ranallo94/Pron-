@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth, firebaseConfigurato } from '../firebase';
-import { aggiornaVerifica, leggiProfilo, type Profilo } from './servizio';
+import { aggiornaVerifica, haDichiarato, leggiProfilo, type Profilo } from './servizio';
 
 /**
  * Stato di accesso dell'app:
@@ -9,9 +9,10 @@ import { aggiornaVerifica, leggiProfilo, type Profilo } from './servizio';
  *  - ospite: nessuno ha fatto l'accesso
  *  - da_verificare: ha l'account ma non ha ancora confermato l'email
  *  - senza_profilo: email confermata, manca la scelta del nickname
+ *  - senza_dichiarazione: ha il profilo ma non ha mai dichiarato l'età (account di prima)
  *  - pronto: può usare l'app
  */
-export type Stato = 'caricamento' | 'ospite' | 'da_verificare' | 'senza_profilo' | 'pronto';
+export type Stato = 'caricamento' | 'ospite' | 'da_verificare' | 'senza_profilo' | 'senza_dichiarazione' | 'pronto';
 
 type Contesto = {
   stato: Stato;
@@ -34,9 +35,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!u) { setProfilo(null); setStato('ospite'); return; }
     if (!u.emailVerified) { setProfilo(null); setStato('da_verificare'); return; }
     try {
-      const p = await leggiProfilo(u.uid);
+      const [p, dichiarato] = await Promise.all([leggiProfilo(u.uid), haDichiarato(u.uid)]);
       setProfilo(p);
-      setStato(p ? 'pronto' : 'senza_profilo');
+      setStato(!p ? 'senza_profilo' : dichiarato ? 'pronto' : 'senza_dichiarazione');
     } catch {
       // Lettura negata o rete assente: si riparte dalla scelta del nickname invece di restare bloccati.
       setProfilo(null);

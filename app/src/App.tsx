@@ -8,7 +8,7 @@ import { Privacy } from './pages/Privacy';
 import { PaginaCompetizione } from './archivio/Competizione';
 import { firebaseConfigurato } from './firebase';
 import { useAuth } from './auth/AuthProvider';
-import { Accesso, ScegliNickname, VerificaEmail } from './auth/Schermate';
+import { Accesso, DichiaraEta, ScegliNickname, VerificaEmail } from './auth/Schermate';
 import { Menu } from './Menu';
 
 function Corpo() {
@@ -33,6 +33,7 @@ function Contenuto() {
     case 'ospite': return <Accesso />;
     case 'da_verificare': return <VerificaEmail />;
     case 'senza_profilo': return <ScegliNickname />;
+    case 'senza_dichiarazione': return <DichiaraEta />;
     case 'pronto': return <Corpo />;
   }
 }

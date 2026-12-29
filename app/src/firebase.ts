@@ -50,6 +50,9 @@ export function db(): Firestore {
   return _db;
 }
 
+/** L'app Firebase, per i servizi caricati solo quando servono (notifiche). */
+export const appFirebase = app;
+
 let _funzioni: Functions | null = null;
 
 /** Funzioni server, nella stessa regione del database. */

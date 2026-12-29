@@ -98,6 +98,15 @@ service cloud.firestore {
     }
 
     // ── Dati privati dell'account ───────────────────────────────────────────
+    // Recapiti per le notifiche push: ognuno scrive e legge solo i propri telefoni
+    match /utenti/{uid}/dispositivi/{d} {
+      allow read, delete: if accesso() && uid == request.auth.uid;
+      allow create, update: if attivo() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['token', 'aggiornatoIl'])
+        && request.resource.data.token is string && request.resource.data.token.size() < 4096
+        && request.resource.data.aggiornatoIl == request.time;
+    }
+
     match /utenti/{uid} {
       allow read: if attivo() && (uid == request.auth.uid || proprietario());
       allow create: if attivo() && uid == request.auth.uid

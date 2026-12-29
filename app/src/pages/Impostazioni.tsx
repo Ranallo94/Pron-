@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
+import { Notifiche } from '../notifiche/Notifiche';
 import { cambiaNickname, eliminaAccount, esci, giorniAlCambio, messaggioErrore, MSG_NICKNAME, nicknameLibero, REGEX_NICKNAME } from '../auth/servizio';
 
 function CambiaNickname() {
@@ -106,13 +107,13 @@ export function Impostazioni() {
               <button className="bottone secondario" onClick={() => void esci()}>Esci</button>
             </div>
           </div>
+          <Notifiche uid={utente.uid} />
           <CambiaNickname />
           <EliminaAccount />
         </>
       )}
       <ul className="lista">
         <li className="scheda"><strong>Sport e temi di interesse</strong><span className="muto">Decide cosa vedi in Esplora e in Home.</span></li>
-        <li className="scheda"><strong>Notifiche</strong><span className="muto">Promemoria prima della scadenza di una competizione.</span></li>
         <li className="scheda"><strong>Privacy dei pronostici</strong><span className="muto">Chi può vedere la tua schedina prima della scadenza.</span></li>
       </ul>
       <p className="muto piccolo"><Link to="/privacy">Informativa sulla privacy</Link></p>

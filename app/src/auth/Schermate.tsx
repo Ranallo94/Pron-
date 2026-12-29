@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import {
   accedi, accediConGoogle, creaProfilo, esci, messaggioErrore, MSG_NICKNAME, nicknameLibero,
-  recuperaPassword, registrati, REGEX_NICKNAME, reinviaVerifica,
+  recuperaPassword, registrati, REGEX_NICKNAME, reinviaVerifica, salvaDichiarazione,
 } from './servizio';
 
 /** Esegue un'azione asincrona mostrando "in corso" ed eventuale errore in italiano. */
@@ -25,14 +25,12 @@ export function Accesso() {
   const [modo, setModo] = useState<'accedi' | 'registrati'>('accedi');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [maggiorenne, setMaggiorenne] = useState(false);
   const { occupato, errore, info, esegui, setErrore } = useAzione();
   const nuovo = modo === 'registrati';
   const campoEmail = useRef<HTMLInputElement>(null);
 
   const invia = (e: FormEvent) => {
     e.preventDefault();
-    if (nuovo && !maggiorenne) { setErrore('Per registrarti devi dichiarare di avere almeno 14 anni.'); return; }
     if (nuovo && password.length < 8) { setErrore('La password deve avere almeno 8 caratteri.'); return; }
     void esegui(() => (nuovo ? registrati(email, password) : accedi(email, password)));
   };
@@ -79,18 +77,54 @@ export function Accesso() {
           {!nuovo && (
             <button type="button" className="link recupero" disabled={occupato} onClick={dimenticata}>Password dimenticata?</button>
           )}
-          {nuovo && (
-            <label className="casella">
-              <input type="checkbox" checked={maggiorenne} onChange={e => setMaggiorenne(e.target.checked)} />
-              <span>Dichiaro di avere almeno 14 anni e ho letto l'<Link to="/privacy">informativa sulla privacy</Link>.</span>
-            </label>
-          )}
           {errore && <p className="errore" role="alert">{errore}</p>}
           {info && <p className="ok" role="status">{info}</p>}
           <button type="submit" className="bottone grande" disabled={occupato}>{nuovo ? 'Crea account' : 'Accedi'}</button>
         </form>
       </div>
       <p className="muto piccolo centro"><Link to="/privacy">Privacy</Link></p>
+    </section>
+  );
+}
+
+const MSG_ETA = 'Per giocare devi dichiarare di avere almeno 14 anni.';
+
+/** La dichiarazione richiesta a tutti, comunque siano entrati. */
+function CasellaEta({ spuntata, cambia }: { spuntata: boolean; cambia: (v: boolean) => void }) {
+  return (
+    <label className="casella">
+      <input type="checkbox" checked={spuntata} onChange={e => cambia(e.target.checked)} />
+      <span>Dichiaro di avere almeno 14 anni e ho letto l'<Link to="/privacy">informativa sulla privacy</Link>.</span>
+    </label>
+  );
+}
+
+/** Chi aveva già un account senza aver risposto: lo si chiede una volta, poi si prosegue. */
+export function DichiaraEta() {
+  const { utente, aggiorna } = useAuth();
+  const [spuntata, setSpuntata] = useState(false);
+  const { occupato, errore, esegui, setErrore } = useAzione();
+
+  const invia = (e: FormEvent) => {
+    e.preventDefault();
+    if (!spuntata) { setErrore(MSG_ETA); return; }
+    void esegui(async () => {
+      if (!utente) return;
+      await salvaDichiarazione(utente.uid);
+      await aggiorna();
+    });
+  };
+
+  return (
+    <section className="ingresso">
+      <h1>Una conferma</h1>
+      <p className="muto">Te la chiediamo una volta sola, poi torni a giocare.</p>
+      <form onSubmit={invia} className="pass modulo">
+        <CasellaEta spuntata={spuntata} cambia={setSpuntata} />
+        {errore && <p className="errore" role="alert">{errore}</p>}
+        <button type="submit" className="bottone grande" disabled={occupato}>Continua</button>
+      </form>
+      <p className="muto piccolo"><button className="link" onClick={() => void esci()}>Esci</button></p>
     </section>
   );
 }
@@ -140,12 +174,14 @@ export function VerificaEmail() {
 export function ScegliNickname() {
   const { utente, aggiorna } = useAuth();
   const [nickname, setNickname] = useState('');
+  const [spuntata, setSpuntata] = useState(false);
   const { occupato, errore, esegui, setErrore } = useAzione();
 
   const invia = (e: FormEvent) => {
     e.preventDefault();
     const n = nickname.trim();
     if (!REGEX_NICKNAME.test(n)) { setErrore(MSG_NICKNAME); return; }
+    if (!spuntata) { setErrore(MSG_ETA); return; }
     void esegui(async () => {
       if (!utente) return;
       if (!(await nicknameLibero(n))) { setErrore('Questo nickname è già preso: scegline un altro.'); return; }
@@ -166,6 +202,7 @@ export function ScegliNickname() {
         <label>Nickname
           <input value={nickname} maxLength={20} autoComplete="nickname" required onChange={e => setNickname(e.target.value)} />
         </label>
+        <CasellaEta spuntata={spuntata} cambia={setSpuntata} />
         {errore && <p className="errore" role="alert">{errore}</p>}
         <button type="submit" className="bottone grande" disabled={occupato}>Continua</button>
       </form>

@@ -213,6 +213,15 @@ describe('profilo e nickname', () => {
     await assertFails(updateDoc(doc(utente('ugo'), 'profili', 'zoe'), { nickname: 'Hack' }));
   });
 
+  test('i recapiti per le notifiche sono solo del proprietario', async () => {
+    const mio = doc(utente('zoe'), 'utenti/zoe/dispositivi/a');
+    await assertSucceeds(setDoc(mio, { token: 'x', aggiornatoIl: serverTimestamp() }));
+    await assertFails(getDoc(doc(utente('ugo'), 'utenti/zoe/dispositivi/a')));
+    await assertFails(setDoc(doc(utente('ugo'), 'utenti/zoe/dispositivi/b'), { token: 'y', aggiornatoIl: serverTimestamp() }));
+    await assertFails(setDoc(mio, { token: 'x', aggiornatoIl: serverTimestamp(), altro: 1 }));
+    await assertSucceeds(getDoc(mio));
+  });
+
   test('i profili sono pubblici per gli utenti attivi', async () => {
     await assertSucceeds(creaProfilo(utente('zoe'), 'zoe', 'Zoe_94'));
     await assertSucceeds(getDoc(doc(utente('ugo'), 'profili', 'zoe')));

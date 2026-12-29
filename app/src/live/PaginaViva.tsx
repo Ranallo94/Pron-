@@ -4,6 +4,7 @@ import { messaggioErrore } from '../auth/servizio';
 import { leggiClassifica, leggiRisultati, sonoAdmin, type Competizione, type Risultati, type VoceClassifica } from '../archivio/dati';
 import { TabPronosticiTennis, TabTabellone } from '../archivio/Tennis';
 import { Compilazione } from './Compilazione';
+import { Notifiche } from '../notifiche/Notifiche';
 import { BarraSezioni, type Sezione } from '../design/BarraSezioni';
 import cangurito from '../design/cangurito.webp';
 import { decidiIscrizione, leggiIscrizione, richiediIscrizione, richiesteInAttesa, type Richiesta, type StatoIscrizione } from './dati';
@@ -122,6 +123,7 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
       {iscr === 'approvato' && !comp.descrittore.draw?.length && (
         <Stato titolo="Sei dentro">Il sorteggio esce intorno al 14 gennaio: allora qui comparirà il tabellone da compilare.</Stato>
       )}
+      {(iscr === 'in_attesa' || iscr === 'approvato') && !chiusa && !comp.descrittore.draw?.length && <Notifiche uid={uid} />}
       {(iscr === 'nessuna' || iscr === 'in_attesa' || (iscr === 'approvato' && !comp.descrittore.draw?.length)) && <ComeFunziona punti={punti} />}
       {iscr === 'approvato' && !chiusa && !!comp.descrittore.draw?.length && <Compilazione comp={comp} uid={uid} chiusa={false} />}
       {(iscr === 'approvato' || admin) && chiusa && comp.descrittore.draw?.length

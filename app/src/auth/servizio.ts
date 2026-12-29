@@ -1,8 +1,9 @@
+import { disattivaNotifiche } from '../notifiche/push';
 import {
   createUserWithEmailAndPassword, GoogleAuthProvider, sendEmailVerification, sendPasswordResetEmail,
   signInWithEmailAndPassword, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, funzioni } from '../firebase';
 
@@ -59,6 +60,9 @@ export async function recuperaPassword(email: string): Promise<void> {
 }
 
 export async function esci(): Promise<void> {
+  // Chi esce non deve ricevere qui gli avvisi del suo account; un errore di rete non blocca l'uscita
+  const uid = auth().currentUser?.uid;
+  if (uid) await disattivaNotifiche(uid).catch(() => {});
   await signOut(auth());
 }
 
@@ -88,10 +92,24 @@ export async function nicknameLibero(nickname: string): Promise<boolean> {
   return !snap.exists();
 }
 
-/** Crea il profilo con il suo nickname unico (un'unica scrittura: o entrambi o niente). */
+/** La dichiarazione dei 14 anni e della lettura dell'informativa: si chiede a tutti, una volta. */
+const dichiarazione = () => ({ eta14: true, privacyAccettataIl: serverTimestamp(), aggiornatoIl: serverTimestamp() });
+
+export async function haDichiarato(uid: string): Promise<boolean> {
+  return (await getDoc(doc(db(), 'utenti', uid))).exists();
+}
+
+/** Per chi aveva già un profilo prima che la domanda esistesse. */
+export async function salvaDichiarazione(uid: string): Promise<void> {
+  if (!(await haDichiarato(uid))) await setDoc(doc(db(), 'utenti', uid), dichiarazione());
+}
+
+/** Crea il profilo con il nickname unico e la dichiarazione (un'unica scrittura: o tutto o niente). */
 export async function creaProfilo(uid: string, nickname: string): Promise<void> {
   const minuscolo = nickname.toLowerCase();
+  const gia = await haDichiarato(uid);
   const b = writeBatch(db());
+  if (!gia) b.set(doc(db(), 'utenti', uid), dichiarazione());
   b.set(doc(db(), 'nicknames', minuscolo), { uid, creataIl: serverTimestamp() });
   b.set(doc(db(), 'profili', uid), { nickname, nicknameLower: minuscolo, creataIl: serverTimestamp() });
   await b.commit();

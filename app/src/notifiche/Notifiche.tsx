@@ -18,6 +18,17 @@ export function Notifiche({ uid }: { uid: string }) {
       <strong>Notifiche</strong>
       <span className="muto">Un avviso quando sei approvato, quando si aprono i pronostici e il giorno prima della scadenza.</span>
       {stato === 'non_disponibili' && <span className="muto piccolo">Non ancora disponibili su questo dispositivo.</span>}
+      {stato === 'da_installare' && (
+        <>
+          <span className="piccolo">Su iPhone e iPad serve prima aggiungere Pronò! alla schermata Home (iOS 16.4 o successivo):</span>
+          <ol className="piccolo passi">
+            <li>apri questo sito in Safari;</li>
+            <li>tocca <strong>Condividi</strong>, il quadrato con la freccia in su;</li>
+            <li>scegli <strong>Aggiungi alla schermata Home</strong>;</li>
+            <li>apri Pronò! dalla nuova icona, accedi e torna qui.</li>
+          </ol>
+        </>
+      )}
       {stato === 'bloccate' && <span className="muto piccolo">Le hai bloccate: riattivale dalle impostazioni del browser per questo sito.</span>}
       {stato === 'da_attivare' && (
         <button type="button" className="bottone" disabled={occupato}

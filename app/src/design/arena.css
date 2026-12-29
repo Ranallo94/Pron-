@@ -179,3 +179,5 @@ a.logo { color: inherit; text-decoration: none; }
 .menu-voce.attiva .menu-pos { color: inherit; }
 .menu-titolo { margin: 18px 12px 4px; text-transform: none; letter-spacing: 0; font-size: .82rem; }
 .menu-piede { margin: 20px 12px 0; }
+
+.passi { padding-left: 20px; display: grid; gap: 4px; }

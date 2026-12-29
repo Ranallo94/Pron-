@@ -9,11 +9,21 @@ import { db, funzioni, appFirebase } from '../firebase';
 const VAPID = import.meta.env.VITE_FIREBASE_VAPID_KEY as string | undefined;
 const MEMORIA = 'prono-notifiche';
 
-export type StatoNotifiche = 'non_disponibili' | 'da_attivare' | 'attive' | 'bloccate';
+export type StatoNotifiche = 'non_disponibili' | 'da_installare' | 'da_attivare' | 'attive' | 'bloccate';
 
 const supportate = () => !!VAPID && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
+/** iPhone e iPad danno le notifiche solo all'app aggiunta alla schermata Home (da iOS 16.4). */
+function iosNelBrowser(): boolean {
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
+  const installata = (navigator as Navigator & { standalone?: boolean }).standalone === true
+    || window.matchMedia('(display-mode: standalone)').matches;
+  return ios && !installata;
+}
+
 export function statoNotifiche(uid: string): StatoNotifiche {
+  if (VAPID && iosNelBrowser()) return 'da_installare';
   if (!supportate()) return 'non_disponibili';
   if (Notification.permission === 'denied') return 'bloccate';
   return Notification.permission === 'granted' && localStorage.getItem(MEMORIA)?.startsWith(uid + ':') ? 'attive' : 'da_attivare';

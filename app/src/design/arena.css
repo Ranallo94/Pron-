@@ -102,3 +102,27 @@ h1 { letter-spacing: -.02em; line-height: 1.1; }
 
 @media (min-width: 620px) { .scaffale { grid-template-columns: 1fr 1fr; align-items: start; } }
 @media (prefers-reduced-motion: reduce) { .tabellone-eroe * { animation: none !important; } }
+
+/* ── Ingresso: accesso, verifica email, nickname ── */
+.ingresso { display: grid; gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; }
+.ingresso .tabellone-eroe { max-height: 128px; margin: 0; }
+.ingresso h1 { font-size: clamp(2.2rem, 11vw, 3rem); line-height: 1; letter-spacing: -.035em; margin: 4px 0 0; text-wrap: balance; }
+.pass {
+  display: grid; gap: 14px; margin-top: 12px; padding: 16px; border-radius: 22px; border: 1px solid var(--blu-bordo);
+  background: linear-gradient(165deg, var(--blu-superficie), color-mix(in srgb, var(--blu-superficie) 55%, var(--blu)));
+  box-shadow: 0 26px 40px -30px #000, inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.scelta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--blu); }
+.scelta button { font: inherit; font-weight: 600; cursor: pointer; padding: 10px; border: 0; border-radius: 11px; background: transparent; color: var(--muto); }
+.scelta button.attiva { background: var(--testo); color: var(--blu); }
+.bottone.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; }
+button.bottone.grande { width: 100%; }
+.ingresso input:not([type="checkbox"]) { padding: 13px 14px; border-radius: 12px; background: var(--blu); }
+.recupero { justify-self: end; font-size: .88rem; margin-top: -4px; }
+.centro { text-align: center; }
+.anteprima {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 8px; padding: 14px 16px;
+  border-radius: 14px; border: 1px solid var(--arancio); background: color-mix(in srgb, var(--arancio) 12%, transparent); font-weight: 600;
+}
+.anteprima .pos, .anteprima b { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: var(--arancio); }
+.anteprima span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

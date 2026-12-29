@@ -176,6 +176,7 @@ details > summary::-webkit-details-marker { display: none; }
 .menu-voce:hover, .menu-voce.attiva { background: rgba(255, 122, 51, .14); color: var(--arancio); }
 .menu-piede { margin-top: 22px; font-size: .82rem; }
 @media (prefers-reduced-motion: reduce) { .logo-mark, .menu, .menu-velo { transition: none; } }
+.recupero { justify-self: end; font-size: .88rem; margin-top: -4px; }
 .medaglie { display: block; font-size: .7rem; font-weight: 400; color: var(--muto); white-space: nowrap; text-align: right; }
 .voce { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
 .voce .nome { min-width: 0; overflow-wrap: anywhere; }

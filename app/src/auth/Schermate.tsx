@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { TabelloneEroe } from '../design/TabelloneEroe';
 import { Link } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import {
@@ -27,6 +28,7 @@ export function Accesso() {
   const [maggiorenne, setMaggiorenne] = useState(false);
   const { occupato, errore, info, esegui, setErrore } = useAzione();
   const nuovo = modo === 'registrati';
+  const campoEmail = useRef<HTMLInputElement>(null);
 
   const invia = (e: FormEvent) => {
     e.preventDefault();
@@ -36,52 +38,72 @@ export function Accesso() {
   };
 
   const dimenticata = () => {
-    if (!email.trim()) { setErrore('Scrivi prima la tua email, poi tocca "Password dimenticata".'); return; }
+    if (!email.trim()) {
+      setErrore('Scrivi la tua email qui sopra, poi tocca di nuovo "Password dimenticata?".');
+      campoEmail.current?.focus();
+      return;
+    }
     void esegui(async () => {
       await recuperaPassword(email);
       return 'Se esiste un account con questa email, ti abbiamo scritto per scegliere una nuova password.';
     });
   };
 
+  const scegli = (m: 'accedi' | 'registrati') => { setModo(m); setErrore(''); };
+
   return (
-    <section className="accesso">
-      <h1>{nuovo ? 'Crea il tuo account' : 'Entra in Pronò!'}</h1>
-      <p className="muto">Pronostici tra amici. Gratis, senza soldi e senza pubblicità.</p>
+    <section className="ingresso">
+      <TabelloneEroe />
+      <h1>Sfida i tuoi amici</h1>
+      <p className="muto">Pronostici su sport e non solo. Gratis, senza soldi e senza pubblicità.</p>
 
-      <button type="button" className="bottone secondario" disabled={occupato}
-        onClick={() => void esegui(accediConGoogle)}>
-        Continua con Google
-      </button>
-      <p className="separatore"><span>oppure con l'email</span></p>
+      <div className="pass">
+        <div className="scelta" role="tablist">
+          <button type="button" role="tab" aria-selected={!nuovo} className={nuovo ? '' : 'attiva'} onClick={() => scegli('accedi')}>Accedi</button>
+          <button type="button" role="tab" aria-selected={nuovo} className={nuovo ? 'attiva' : ''} onClick={() => scegli('registrati')}>Registrati</button>
+        </div>
 
-      <form onSubmit={invia} className="modulo">
-        <label>Email
-          <input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
-        </label>
-        <label>Password
-          <input type="password" autoComplete={nuovo ? 'new-password' : 'current-password'} required
-            minLength={nuovo ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} />
-        </label>
-        {nuovo && (
-          <label className="casella">
-            <input type="checkbox" checked={maggiorenne} onChange={e => setMaggiorenne(e.target.checked)} />
-            <span>Dichiaro di avere almeno 14 anni e ho letto l'<Link to="/privacy">informativa sulla privacy</Link>.</span>
-          </label>
-        )}
-        {errore && <p className="errore" role="alert">{errore}</p>}
-        {info && <p className="ok" role="status">{info}</p>}
-        <button type="submit" className="bottone" disabled={occupato}>{nuovo ? 'Registrati' : 'Accedi'}</button>
-      </form>
-
-      <p className="muto piccolo">
-        {nuovo ? 'Hai già un account? ' : 'Non hai un account? '}
-        <button type="button" className="link" onClick={() => { setModo(nuovo ? 'accedi' : 'registrati'); setErrore(''); }}>
-          {nuovo ? 'Accedi' : 'Registrati'}
+        <button type="button" className="bottone google" disabled={occupato} onClick={() => void esegui(accediConGoogle)}>
+          <LogoGoogle /> Continua con Google
         </button>
-        {!nuovo && <> · <button type="button" className="link" onClick={dimenticata}>Password dimenticata</button></>}
-      </p>
-      <p className="muto piccolo"><Link to="/privacy">Privacy</Link></p>
+        <p className="separatore"><span>oppure con l'email</span></p>
+
+        <form onSubmit={invia} className="modulo">
+          <label>Email
+            <input ref={campoEmail} type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
+          </label>
+          <label>Password
+            <input type="password" autoComplete={nuovo ? 'new-password' : 'current-password'} required
+              minLength={nuovo ? 8 : undefined} value={password} onChange={e => setPassword(e.target.value)} />
+          </label>
+          {!nuovo && (
+            <button type="button" className="link recupero" disabled={occupato} onClick={dimenticata}>Password dimenticata?</button>
+          )}
+          {nuovo && (
+            <label className="casella">
+              <input type="checkbox" checked={maggiorenne} onChange={e => setMaggiorenne(e.target.checked)} />
+              <span>Dichiaro di avere almeno 14 anni e ho letto l'<Link to="/privacy">informativa sulla privacy</Link>.</span>
+            </label>
+          )}
+          {errore && <p className="errore" role="alert">{errore}</p>}
+          {info && <p className="ok" role="status">{info}</p>}
+          <button type="submit" className="bottone grande" disabled={occupato}>{nuovo ? 'Crea account' : 'Accedi'}</button>
+        </form>
+      </div>
+      <p className="muto piccolo centro"><Link to="/privacy">Privacy</Link></p>
     </section>
+  );
+}
+
+/** Il segno di Google, richiesto sul pulsante di accesso: disegnato qui, senza richieste a terzi. */
+function LogoGoogle() {
+  return (
+    <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
   );
 }
 
@@ -96,7 +118,8 @@ export function VerificaEmail() {
   }, [aggiorna]);
 
   return (
-    <section className="accesso">
+    <section className="ingresso">
+      <TabelloneEroe />
       <h1>Conferma la tua email</h1>
       <p>Ti abbiamo scritto a <strong>{utente?.email}</strong>. Apri il messaggio e tocca il link per confermare.</p>
       <p className="muto piccolo">Non lo trovi? Guarda anche nella posta indesiderata.</p>
@@ -132,15 +155,19 @@ export function ScegliNickname() {
   };
 
   return (
-    <section className="accesso">
+    <section className="ingresso">
       <h1>Come ti chiami in gioco?</h1>
       <p className="muto">È il nome che vedranno gli altri nelle classifiche. Lo potrai cambiare più avanti.</p>
-      <form onSubmit={invia} className="modulo">
+      {/* Anteprima: così comparirai in classifica */}
+      <div className="anteprima" aria-hidden="true">
+        <span className="pos">1º</span><span>{nickname.trim() || 'Il tuo nickname'}</span><b>0</b>
+      </div>
+      <form onSubmit={invia} className="pass modulo">
         <label>Nickname
           <input value={nickname} maxLength={20} autoComplete="nickname" required onChange={e => setNickname(e.target.value)} />
         </label>
         {errore && <p className="errore" role="alert">{errore}</p>}
-        <button type="submit" className="bottone" disabled={occupato}>Continua</button>
+        <button type="submit" className="bottone grande" disabled={occupato}>Continua</button>
       </form>
       <p className="muto piccolo"><button className="link" onClick={() => void esci()}>Esci</button></p>
     </section>

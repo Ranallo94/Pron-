@@ -83,13 +83,15 @@ h1 { letter-spacing: -.02em; line-height: 1.1; }
 
 /* ── Barra in basso: sospesa, la sezione attiva si accende ── */
 .tabbar {
+  grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr;
   left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 10px); height: 62px; padding: 6px; gap: 4px;
   border-radius: 20px; border: 1px solid var(--blu-bordo); background: color-mix(in srgb, var(--blu-superficie) 84%, transparent);
   backdrop-filter: blur(14px); box-shadow: 0 16px 34px -14px #000;
 }
-.tab { border-radius: 14px; font-size: .68rem; }
+.tab { border-radius: 14px; font-size: .68rem; font-family: inherit; border: 0; background: transparent; cursor: pointer; min-width: 0; }
 .tab.attiva { background: var(--arancio); color: var(--su-accento); }
-.app-main { padding-bottom: 108px; }
+.app-main { padding-bottom: 32px; }
+.app:has(.tabbar, .formulito) .app-main { padding-bottom: 108px; }
 
 /* ── Profilo ── */
 .profilo-podio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; align-items: end; margin-top: 18px; text-align: center; }
@@ -145,3 +147,35 @@ button.bottone.grande { width: 100%; }
 .eroe.cangurito .tabellone-eroe .linee { stroke: rgba(255, 255, 255, .38); }
 .eroe.cangurito .bottone.grande { box-shadow: 0 12px 26px -12px #000; }
 @media (min-width: 560px) { .eroe.cangurito h1 { margin-top: 70px; } .eroe.cangurito .mascotte { width: 250px; max-width: 250px; } .eroe.cangurito .tabellone-eroe { max-height: 220px; } }
+
+/* ── Il marchio è il pulsante del menu ── */
+.logo-bottone { background: color-mix(in srgb, var(--testo) 10%, transparent); padding: 7px; margin: -7px 0 -7px -7px; border-radius: 14px; border: 1px solid var(--blu-bordo); }
+a.logo { color: inherit; text-decoration: none; }
+
+/* ── Menu laterale ── */
+.menu {
+  width: min(86vw, 340px); border-right: 0; border-radius: 0 28px 28px 0;
+  padding: calc(env(safe-area-inset-top) + 66px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  background: radial-gradient(90% 40% at 0% 0%, color-mix(in srgb, var(--arancio) 20%, transparent), transparent 70%), linear-gradient(180deg, var(--blu-superficie), var(--blu));
+  box-shadow: 30px 0 60px -30px #000;
+}
+.menu-chi { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; color: inherit; text-decoration: none; margin-bottom: 14px; }
+.menu-chi strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; line-height: 1.2; }
+.menu-chi small { color: var(--muto); }
+.iniziale { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--arancio); color: var(--su-accento); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.3rem; }
+.menu-torneo {
+  position: relative; display: grid; gap: 2px; align-content: center; min-height: 104px; margin-bottom: 14px; padding: 14px 16px; overflow: hidden;
+  border-radius: 20px; color: #fff; text-decoration: none; background: radial-gradient(90% 100% at 100% 0%, #2b86e8, transparent 70%), linear-gradient(160deg, #1256ad, #072c63);
+}
+.menu-torneo small { color: #ffd12e; font-weight: 600; }
+.menu-torneo strong { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; line-height: 1.1; max-width: 62%; }
+.menu-torneo img { position: absolute; right: -4px; bottom: -10px; width: 96px; height: auto; }
+.menu-voce { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; font-size: 1rem; }
+.menu-voce:hover { background: color-mix(in srgb, var(--testo) 8%, transparent); color: inherit; }
+.menu-voce.attiva, .menu-voce.attiva:hover { background: var(--arancio); color: var(--su-accento); }
+.menu-voce.archivio { font-weight: 500; font-size: .95rem; padding-block: 10px; }
+.menu-voce.archivio::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--punto, var(--arancio)); transform: rotate(45deg); margin-inline: 6px 6px; }
+.menu-pos { margin-left: auto; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: .85rem; color: var(--muto); }
+.menu-voce.attiva .menu-pos { color: inherit; }
+.menu-titolo { margin: 18px 12px 4px; text-transform: none; letter-spacing: 0; font-size: .82rem; }
+.menu-piede { margin: 20px 12px 0; }

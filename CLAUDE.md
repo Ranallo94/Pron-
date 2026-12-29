@@ -66,6 +66,9 @@ Inventario di Mondialito, Wimbledino, Medusino, Formulito, Championsito (stack, 
 ## Schema dati
 Modello Firestore dettagliato (competizione → leghe → pronostici/risultati/classifiche, schema punteggio dichiarativo, interfaccia adapter sync) in [schema-dati.md](./docs/schema-dati.md).
 
+## Decisione del 2026-12-29: navigazione
+- **La barra in basso appartiene alla competizione aperta** (Classifica, Tabellone o Risultati, Pronostici, Regole). Le sezioni generali (Home, Esplora, Profilo, Impostazioni) stanno solo nel **menu laterale**, che si apre dal logo. Supera la tab bar a 4 sezioni del 2026-09-03.
+
 ## Decisioni del 2026-11-03: Beta pubblica
 - **Si costruisce una Beta funzionante in tutto**, con utenti veri che entrano, competono e invitano gli amici. **Tutto gratuito: niente soldi, pubblicità o abbonamenti.** Obiettivi: affinare il gioco sulle competizioni, **testare le funzioni che saranno premium** (accese per tutti, dietro interruttori per piano, con conteggi d'uso propri) e far girare il **passaparola**. Piano, vincoli e tempi in [BETA_PUBBLICA.md](./docs/BETA_PUBBLICA.md).
 - **Progetto Firebase: `prono-arena`** (account personale, Firestore `europe-west8` Milano, edizione Standard, app web "Pronò!"). Collegato in `.firebaserc`; la configurazione web sta in `.env.local` (ignorato da Git). Sito pubblico **online dal 2026-11-03: https://prono-beta.web.app** (secondo sito Hosting del progetto; pubblicazione con `npm run deploy`, previo `firebase login`). Le regole di Firestore pubblicate sono **tutte chiuse**: nessuna lettura né scrittura finché non sono scritte e provate quelle vere.

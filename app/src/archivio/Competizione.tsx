@@ -5,6 +5,7 @@ import { messaggioErrore } from '../auth/servizio';
 import { TabPronosticiTennis, TabTabellone } from './Tennis';
 import { PaginaFormulito } from '../formulito/Formulito';
 import { applicaTema } from './tema';
+import { BarraSezioni } from '../design/BarraSezioni';
 import { PaginaViva } from '../live/PaginaViva';
 import {
   abbinati, leggiAbbinamenti, leggiClassifica, leggiCompetizione, leggiRisultati, leggiScheda, mioAbbinamento,
@@ -13,11 +14,11 @@ import {
 } from './dati';
 
 type Tab = 'classifica' | 'risultati' | 'pronostici' | 'regole';
-const TABS: { id: Tab; nome: string }[] = [
-  { id: 'classifica', nome: 'Classifica' },
-  { id: 'risultati', nome: 'Risultati' },
-  { id: 'pronostici', nome: 'Pronostici' },
-  { id: 'regole', nome: 'Regole' },
+const TABS: { id: Tab; nome: string; icona: 'classifica' | 'tabellone' | 'pronostici' | 'regole' | 'risultati' }[] = [
+  { id: 'classifica', nome: 'Classifica', icona: 'classifica' },
+  { id: 'risultati', nome: 'Risultati', icona: 'risultati' },
+  { id: 'pronostici', nome: 'Pronostici', icona: 'pronostici' },
+  { id: 'regole', nome: 'Regole', icona: 'regole' },
 ];
 
 const TURNI: { chiave: string; nome: string }[] = [
@@ -119,12 +120,6 @@ export function PaginaCompetizione() {
         </div>
       </header>
 
-      <div className="tabs" role="tablist">
-        {TABS.map(t => t.id !== 'risultati' ? t : { ...t, nome: tennis ? 'Tabellone' : t.nome }).map(t => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={'tabs-voce' + (tab === t.id ? ' attiva' : '')}
-            onClick={() => setTab(t.id)}>{t.nome}</button>
-        ))}
-      </div>
       {errore && <p className="errore" role="alert">{errore}</p>}
 
       {tab === 'classifica' && (
@@ -136,6 +131,8 @@ export function PaginaCompetizione() {
         ? <TabPronosticiTennis comp={comp} ris={risultati} voci={classifica} mio={mio} scelto={scelto} setScelto={setScelto} />
         : <TabPronostici comp={comp} ris={risultati} voci={classifica} mio={mio} scelto={scelto} setScelto={setScelto} />)}
       {tab === 'regole' && <TabRegole comp={comp} />}
+
+      <BarraSezioni voci={TABS.map(t => (tennis && t.id === 'risultati' ? { ...t, nome: 'Tabellone', icona: 'tabellone' as const } : t))} attiva={tab} scegli={setTab} />
     </section>
   );
 }

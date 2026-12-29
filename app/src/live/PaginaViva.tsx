@@ -4,10 +4,48 @@ import { messaggioErrore } from '../auth/servizio';
 import { leggiClassifica, leggiRisultati, sonoAdmin, type Competizione, type Risultati, type VoceClassifica } from '../archivio/dati';
 import { TabPronosticiTennis, TabTabellone } from '../archivio/Tennis';
 import { Compilazione } from './Compilazione';
+import { BarraSezioni, type Sezione } from '../design/BarraSezioni';
+import cangurito from '../design/cangurito.webp';
 import { decidiIscrizione, leggiIscrizione, richiediIscrizione, richiesteInAttesa, type Richiesta, type StatoIscrizione } from './dati';
 import './live.css';
 
 const TURNI = ['1º turno', '2º turno', '3º turno', 'Ottavi', 'Quarti', 'Semifinali', 'Finale'];
+
+// I punti per turno sono salvati per nome del turno (R128 … F), in quest'ordine
+type PerTurno = Record<string, number>;
+type Punti = { esiti_per_turno?: PerTurno; set_esatti_per_turno?: PerTurno; bonus_statistici_ciascuno?: number } | undefined;
+const IDS = ['R128', 'R64', 'R32', 'R16', 'QF', 'SF', 'F'];
+
+function Stato({ titolo, children }: { titolo: string; children: string }) {
+  return <div className="stato-iscrizione" role="status"><strong>{titolo}</strong><span>{children}</span></div>;
+}
+
+/** Il gioco in tre mosse, con i punti turno per turno. */
+function ComeFunziona({ punti, chiuso = false }: { punti: Punti; chiuso?: boolean }) {
+  return (
+    <details className="come" open={!chiuso}>
+      <summary>Come funziona</summary>
+      <ol className="mosse">
+        <li><strong>Compili il tabellone</strong><span>Scegli chi passa ogni partita, fino al campione, e in quanti set.</span></li>
+        <li><strong>Aggiungi tre bonus</strong><span>Chi farà più ace, più break e più tie-break.</span></li>
+        <li><strong>Sali in classifica</strong><span>Fai punti ogni volta che un tuo giocatore supera il turno, anche se l'avversario è diverso da quello previsto.</span></li>
+      </ol>
+      {punti && (
+        <>
+          <table className="punti-turno">
+            <thead><tr><th>Turno vinto</th><th>Punti</th><th>Set esatti</th></tr></thead>
+            <tbody>
+              {TURNI.map((t, i) => (
+                <tr key={t}><td>{t}</td><td>{punti.esiti_per_turno?.[IDS[i]]}</td><td>+{punti.set_esatti_per_turno?.[IDS[i]]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muto piccolo">Ogni bonus indovinato vale {punti.bonus_statistici_ciascuno} punti.</p>
+        </>
+      )}
+    </details>
+  );
+}
 
 /** Pagina di una competizione dal vivo (non archivio): iscrizione, approvazioni e tabellone da compilare. */
 export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
@@ -34,18 +72,20 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
   const scadenza = comp.scadenze?.principale?.toDate();
   const chiusa = comp.pronosticiAperti === false || comp.stato === 'conclusa'
     || (!!scadenza && Date.now() >= scadenza.getTime() && comp.riaperte?.principale !== true);
-  const punti = comp.descrittore.regolamento?.punteggi as
-    { esiti_per_turno?: number[]; set_esatti_per_turno?: number[]; bonus_statistici_ciascuno?: number } | undefined;
+  const punti = comp.descrittore.regolamento?.punteggi as Punti;
 
   return (
     <section>
       <p className="muto piccolo"><Link to="/esplora">← Esplora</Link></p>
-      <header className="comp-testa">
+      <header className="torneo-testa">
+        {comp.id === 'australian-open-2027' && <img src={cangurito} alt="" width="628" height="720" />}
         <h1>{comp.nome}</h1>
-        <p className="muto">{comp.descrizione}</p>
+        <p>Melbourne<br />dal 17 al 31 gennaio</p>
         {scadenza && (
-          <p>{Date.now() >= scadenza.getTime() ? 'Pronostici chiusi: ' : 'Chiusura pronostici: '}
-            <strong>{scadenza.toLocaleString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong></p>
+          <p className="torneo-scadenza">
+            {Date.now() >= scadenza.getTime() ? 'Pronostici chiusi' : 'Pronostici entro'}
+            <strong>{scadenza.toLocaleString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</strong>
+          </p>
         )}
       </header>
       {errore && <p className="errore" role="alert">{errore}</p>}
@@ -67,30 +107,28 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
 
       {iscr === null && <p className="muto">Caricamento…</p>}
       {iscr === 'nessuna' && (
-        <div className="scheda">
-          <strong>Partecipi?</strong>
-          <span className="muto">L'iscrizione è gratuita. La tua richiesta viene approvata da un amministratore.</span>
-          <button className="bottone" disabled={occupato}
-            onClick={() => void esegui(() => richiediIscrizione(comp.id, uid, comp.iscrizione === 'libera'))}>Iscrivimi</button>
+        <div className="invito">
+          <button className="bottone grande" disabled={occupato}
+            onClick={() => void esegui(async () => {
+              await richiediIscrizione(comp.id, uid, comp.iscrizione === 'libera');
+              // Chi amministra la competizione non deve approvare se stesso
+              if (admin && comp.iscrizione !== 'libera') await decidiIscrizione(comp.id, uid, 'approvato');
+            })}>Iscrivimi</button>
+          <span>{admin ? 'Sei amministratore: entri subito.' : 'Un amministratore approva la tua richiesta.'}</span>
         </div>
       )}
-      {iscr === 'in_attesa' && <p className="scheda">Richiesta inviata: aspetta l'approvazione di un amministratore.</p>}
-      {iscr === 'rifiutato' && <p className="scheda">La tua richiesta non è stata accettata.</p>}
-      {iscr === 'approvato' && !chiusa && <Compilazione comp={comp} uid={uid} chiusa={false} />}
+      {iscr === 'in_attesa' && <Stato titolo="Richiesta inviata">Appena un amministratore la approva, qui comparirà il tuo tabellone.</Stato>}
+      {iscr === 'rifiutato' && <Stato titolo="Richiesta non accettata">Se pensi sia un errore, scrivi a chi ti ha invitato.</Stato>}
+      {iscr === 'approvato' && !comp.descrittore.draw?.length && (
+        <Stato titolo="Sei dentro">Il sorteggio esce intorno al 14 gennaio: allora qui comparirà il tabellone da compilare.</Stato>
+      )}
+      {(iscr === 'nessuna' || iscr === 'in_attesa' || (iscr === 'approvato' && !comp.descrittore.draw?.length)) && <ComeFunziona punti={punti} />}
+      {iscr === 'approvato' && !chiusa && !!comp.descrittore.draw?.length && <Compilazione comp={comp} uid={uid} chiusa={false} />}
       {(iscr === 'approvato' || admin) && chiusa && comp.descrittore.draw?.length
         ? <Torneo comp={comp} uid={uid} admin={admin} iscritto={iscr === 'approvato'} />
-        : iscr === 'approvato' && chiusa && <p className="muto">I pronostici non sono ancora aperti.</p>}
+        : null}
 
-      {punti && (
-        <details className="scheda">
-          <summary><strong>Come si fanno i punti</strong></summary>
-          <span className="muto piccolo">Conta chi passa il turno, anche se l'avversario non è quello che avevi previsto.</span>
-          {TURNI.map((t, i) => (
-            <span key={t}>{t}: <strong>{punti.esiti_per_turno?.[i]}</strong> punti, +{punti.set_esatti_per_turno?.[i]} se indovini i set</span>
-          ))}
-          <span>Ogni bonus del torneo: <strong>{punti.bonus_statistici_ciascuno}</strong> punti</span>
-        </details>
-      )}
+      {!!comp.descrittore.draw?.length && iscr !== 'nessuna' && <ComeFunziona punti={punti} chiuso />}
     </section>
   );
 }
@@ -112,17 +150,17 @@ function Torneo({ comp, uid, admin, iscritto }: { comp: Competizione; uid: strin
   }, [comp.id, vista]);
 
   const risultati = ris ?? ({ bracket: {} } as Risultati);
-  const viste: [Vista, string][] = [['classifica', 'Classifica'], ['tabellone', 'Tabellone'], ['pronostici', 'Pronostici']];
-  if (iscritto) viste.push(['mio', 'Il mio']);
-  if (admin) viste.push(['risultati', 'Risultati']);
+  const viste: Sezione<Vista>[] = [
+    { id: 'classifica', nome: 'Classifica', icona: 'classifica' },
+    { id: 'tabellone', nome: 'Tabellone', icona: 'tabellone' },
+    { id: 'pronostici', nome: 'Schede', icona: 'pronostici' },
+  ];
+  if (iscritto) viste.push({ id: 'mio', nome: 'La mia', icona: 'mio' });
+  if (admin) viste.push({ id: 'risultati', nome: 'Risultati', icona: 'risultati' });
 
   return (
     <>
-      <div className="viste" role="tablist">
-        {viste.map(([k, n]) => (
-          <button key={k} role="tab" aria-selected={vista === k} className={'turno-voce' + (vista === k ? ' attiva' : '')} onClick={() => setVista(k)}>{n}</button>
-        ))}
-      </div>
+      <BarraSezioni voci={viste} attiva={vista} scegli={setVista} />
       {errore && <p className="errore" role="alert">{errore}</p>}
 
       {vista === 'classifica' && (voci.length === 0

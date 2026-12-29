@@ -26,3 +26,32 @@ progress { width: 100%; height: 6px; accent-color: var(--arancio); }
 .match + .bottone, .turni ~ .bottone { width: 100%; margin-top: 14px; }
 .viste { display: flex; gap: 4px; margin-top: 14px; }
 .viste .turno-voce { flex: 1 1 0; min-width: 0; padding: 8px 2px; text-align: center; border-radius: 999px; }
+
+/* ── Testata, iscrizione e spiegazione del torneo ── */
+.torneo-testa {
+  position: relative; overflow: hidden; display: grid; gap: 6px; min-height: 190px; align-content: start; padding: 18px; border-radius: 24px;
+  background: radial-gradient(90% 90% at 100% 0%, #2b86e8, transparent 65%), linear-gradient(170deg, var(--blu-superficie), var(--blu));
+  box-shadow: 0 24px 40px -28px #000, inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.torneo-testa img { position: absolute; right: -6px; top: 8px; width: 44%; max-width: 200px; height: auto; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .35)); }
+.torneo-testa h1 { position: relative; max-width: 60%; line-height: 1; font-size: clamp(2rem, 9.6vw, 2.8rem); letter-spacing: -.03em; margin: 0; text-shadow: 0 3px 14px rgba(4, 33, 63, .7); }
+.torneo-testa > p { position: relative; max-width: 56%; color: var(--muto); font-size: .9rem; }
+.torneo-testa > p.torneo-scadenza { max-width: none; display: grid; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--blu-bordo); }
+.torneo-scadenza strong { color: var(--arancio); font-size: 1.05rem; }
+.invito { display: grid; gap: 8px; margin-top: 16px; text-align: center; color: var(--muto); font-size: .86rem; }
+.stato-iscrizione { display: grid; gap: 4px; margin-top: 16px; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--arancio); background: color-mix(in srgb, var(--arancio) 12%, transparent); }
+.stato-iscrizione strong { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; color: var(--arancio); }
+.stato-iscrizione span { font-size: .9rem; }
+.come { margin-top: 16px; padding: 16px; border-radius: 20px; background: var(--blu-superficie); border: 1px solid var(--blu-bordo); }
+.come summary { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem; }
+.mosse { list-style: none; counter-reset: mossa; margin: 14px 0; display: grid; gap: 14px; }
+.mosse li { counter-increment: mossa; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
+.mosse li::before {
+  content: counter(mossa); grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--arancio); color: var(--su-accento); font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+}
+.mosse span { color: var(--muto); font-size: .86rem; line-height: 1.45; }
+.punti-turno { width: 100%; border-collapse: collapse; font-size: .9rem; margin-bottom: 10px; }
+.punti-turno th { font-weight: 600; font-size: .76rem; color: var(--muto); text-align: right; padding: 6px 0; border-bottom: 1px solid var(--blu-bordo); }
+.punti-turno td { text-align: right; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--blu-bordo) 45%, transparent); font-variant-numeric: tabular-nums; }
+.punti-turno th:first-child, .punti-turno td:first-child { text-align: left; }

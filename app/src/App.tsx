@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
 import { Home } from './pages/Home';
 import { Esplora } from './pages/Esplora';
 import { Profilo } from './pages/Profilo';
@@ -10,15 +10,6 @@ import { firebaseConfigurato } from './firebase';
 import { useAuth } from './auth/AuthProvider';
 import { Accesso, ScegliNickname, VerificaEmail } from './auth/Schermate';
 import { Menu } from './Menu';
-import { Icona } from './design/Icone';
-
-// Le quattro sezioni della piattaforma (CLAUDE.md → "Struttura app").
-const SEZIONI = [
-  { to: '/', etichetta: 'Home', icona: 'home' as const, fine: true },
-  { to: '/esplora', etichetta: 'Esplora', icona: 'esplora' as const },
-  { to: '/profilo', etichetta: 'Profilo', icona: 'profilo' as const },
-  { to: '/impostazioni', etichetta: 'Impostazioni', icona: 'impostazioni' as const },
-] as const;
 
 function Corpo() {
   return (
@@ -48,14 +39,14 @@ function Contenuto() {
 
 export function App() {
   const { stato } = useAuth();
-  const conTabbar = !firebaseConfigurato || stato === 'pronto';
+  const conMenu = !firebaseConfigurato || stato === 'pronto';
   const [menuAperto, setMenuAperto] = useState(false);
   const chiudiMenu = useCallback(() => setMenuAperto(false), []);
   return (
     <div className="app">
       <header className="app-header">
         <div className="marchio">
-          {conTabbar ? (
+          {conMenu ? (
             <button className="logo-bottone" onClick={() => setMenuAperto(a => !a)} aria-expanded={menuAperto}
               aria-controls="menu-laterale" aria-label={menuAperto ? 'Chiudi il menu' : 'Apri il menu'}>
               <img src="/logo-mark.svg" alt="" className={'logo-mark' + (menuAperto ? ' ruotato' : '')} width="29" height="31" />
@@ -63,11 +54,11 @@ export function App() {
           ) : (
             <img src="/logo-mark.svg" alt="" className="logo-mark" width="29" height="31" />
           )}
-          <span className="logo">Pronò<span className="logo-punto">!</span></span>
+          <Link to="/" className="logo">Pronò<span className="logo-punto">!</span></Link>
         </div>
         <span className="beta">Beta</span>
       </header>
-      {conTabbar && <Menu aperto={menuAperto} chiudi={chiudiMenu} />}
+      {conMenu && <Menu aperto={menuAperto} chiudi={chiudiMenu} />}
 
       {!firebaseConfigurato && (
         <div className="avviso" role="status">
@@ -83,16 +74,6 @@ export function App() {
         </Routes>
       </main>
 
-      {conTabbar && (
-        <nav className="tabbar" aria-label="Sezioni">
-          {SEZIONI.map(s => (
-            <NavLink key={s.to} to={s.to} end={'fine' in s} className={({ isActive }) => 'tab' + (isActive ? ' attiva' : '')}>
-              <Icona nome={s.icona} size={22} />
-              <span>{s.etichetta}</span>
-            </NavLink>
-          ))}
-        </nav>
-      )}
     </div>
   );
 }

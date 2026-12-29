@@ -1,6 +1,7 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
+import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
 
 /**
  * Configurazione Firebase: SOLO da variabili d'ambiente (VITE_FIREBASE_*), mai scritta nel codice.
@@ -47,4 +48,15 @@ export function db(): Firestore {
     if (usaEmulatori) connectFirestoreEmulator(_db, '127.0.0.1', 8080);
   }
   return _db;
+}
+
+let _funzioni: Functions | null = null;
+
+/** Funzioni server, nella stessa regione del database. */
+export function funzioni(): Functions {
+  if (!_funzioni) {
+    _funzioni = getFunctions(app(), 'europe-west8');
+    if (usaEmulatori) connectFunctionsEmulator(_funzioni, '127.0.0.1', 5001);
+  }
+  return _funzioni;
 }

@@ -11,7 +11,7 @@ export function Privacy() {
       <p className="muto">Versione Beta · aggiornata a novembre 2026</p>
 
       <h2>Chi tratta i tuoi dati</h2>
-      <p>Pronò! è un gioco di pronostici tra amici, in fase di prova (Beta). Titolare del trattamento: Andrea Ranalli (persona fisica). Contatto per ogni richiesta sui tuoi dati: [indirizzo dedicato, da inserire prima dell'apertura al pubblico].</p>
+      <p>Pronò! è un gioco di pronostici tra amici, in fase di prova (Beta). Titolare del trattamento: Andrea Ranalli (persona fisica). Contatto per ogni richiesta sui tuoi dati: prono.beta.app@gmail.com.</p>
 
       <h2>Quali dati raccogliamo</h2>
       <ul>
@@ -31,7 +31,7 @@ export function Privacy() {
       <p>Su Google Firebase (Firestore e Authentication). Il database è in Europa (Milano). Google agisce come nostro fornitore (responsabile del trattamento). Se accedi con Google, Google ci comunica email e nome del tuo account.</p>
 
       <h2>Per quanto tempo</h2>
-      <p>Finché mantieni l'account. Quando lo elimini cancelliamo account, profilo e pronostici. I dati di classifica già calcolati possono restare in forma che non ti identifica.</p>
+      <p>Finché mantieni l'account. Puoi eliminarlo quando vuoi da Impostazioni: cancelliamo subito account, profilo, iscrizioni e pronostici, e le classifiche in corso si ricalcolano senza di te. Negli archivi delle vecchie competizioni (importati dalle app precedenti) restano i nickname usati allora: per toglierli scrivi al contatto qui sopra.</p>
 
       <h2>I tuoi diritti</h2>
       <p>Puoi chiedere accesso, correzione, cancellazione, limitazione e copia dei tuoi dati, e opporti al trattamento, scrivendo al contatto qui sopra. Puoi inoltre rivolgerti al Garante per la protezione dei dati personali (garanteprivacy.it).</p>

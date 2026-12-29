@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { cambiaNickname, esci, giorniAlCambio, messaggioErrore, MSG_NICKNAME, nicknameLibero, REGEX_NICKNAME } from '../auth/servizio';
+import { cambiaNickname, eliminaAccount, esci, giorniAlCambio, messaggioErrore, MSG_NICKNAME, nicknameLibero, REGEX_NICKNAME } from '../auth/servizio';
 
 function CambiaNickname() {
   const { utente, profilo, aggiorna } = useAuth();
@@ -51,6 +51,47 @@ function CambiaNickname() {
   );
 }
 
+/** Cancellazione definitiva: si conferma scrivendo ELIMINA. */
+function EliminaAccount() {
+  const [conferma, setConferma] = useState('');
+  const [aperto, setAperto] = useState(false);
+  const [occupato, setOccupato] = useState(false);
+  const [errore, setErrore] = useState('');
+
+  const invia = async (e: FormEvent) => {
+    e.preventDefault();
+    setOccupato(true); setErrore('');
+    try {
+      await eliminaAccount();
+    } catch (err) {
+      setErrore((err as { message?: string }).message === 'accesso-non-recente'
+        ? 'Per sicurezza, esci, rientra e riprova entro dieci minuti.'
+        : 'Non sono riuscito a eliminare l\'account. Riprova, o scrivi al contatto nella privacy.');
+      setOccupato(false);
+    }
+  };
+
+  return (
+    <div className="scheda">
+      <strong>Eliminare l'account</strong>
+      <span className="muto">Cancella account, nickname, iscrizioni e pronostici. Non si può annullare.</span>
+      {!aperto ? (
+        <div className="azioni"><button type="button" className="bottone secondario" onClick={() => setAperto(true)}>Elimina il mio account</button></div>
+      ) : (
+        <form onSubmit={e => void invia(e)} className="modulo">
+          <label>Per confermare scrivi ELIMINA
+            <input value={conferma} autoCapitalize="characters" onChange={e => setConferma(e.target.value)} />
+          </label>
+          {errore && <p className="errore" role="alert">{errore}</p>}
+          <button type="submit" className="bottone" disabled={occupato || conferma.trim().toUpperCase() !== 'ELIMINA'}>
+            {occupato ? 'Elimino…' : 'Elimina per sempre'}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 export function Impostazioni() {
   const { stato, utente } = useAuth();
   return (
@@ -66,13 +107,7 @@ export function Impostazioni() {
             </div>
           </div>
           <CambiaNickname />
-          <div className="scheda">
-            <strong>Eliminare l'account</strong>
-            <span className="muto">
-              La cancellazione dall'app arriva a breve. Nel frattempo puoi chiederla scrivendo al contatto indicato
-              nella <Link to="/privacy">privacy</Link>.
-            </span>
-          </div>
+          <EliminaAccount />
         </>
       )}
       <ul className="lista">

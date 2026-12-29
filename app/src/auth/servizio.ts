@@ -3,7 +3,8 @@ import {
   signInWithEmailAndPassword, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { httpsCallable } from 'firebase/functions';
+import { auth, db, funzioni } from '../firebase';
 
 /**
  * Nickname: 3-20 caratteri, lettere/numeri/_ . - e spazio, con lettera o numero ad inizio e fine.
@@ -113,4 +114,11 @@ export function giorniAlCambio(p: Profilo): number {
   if (!p.nicknameCambiatoIl) return 0;
   const scade = p.nicknameCambiatoIl.getTime() + 7 * 86400e3;
   return Math.max(0, Math.ceil((scade - Date.now()) / 86400e3));
+}
+
+/** Cancella account, profilo e pronostici (lo fa il server). Richiede di aver fatto l'accesso da poco. */
+export async function eliminaAccount(): Promise<void> {
+  await auth().currentUser?.getIdToken(true);
+  await httpsCallable(funzioni(), 'elimina')();
+  await signOut(auth());
 }

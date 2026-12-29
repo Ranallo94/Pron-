@@ -34,3 +34,6 @@ engine/types/
 # Pacchetti di importazione generati (contengono dati dei partecipanti)
 scripts/importa/out/
 scripts/championsito/out/
+
+# Esportazioni delle vecchie app (dati dei partecipanti): mai nel repository
+esportazione_*.json

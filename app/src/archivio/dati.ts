@@ -7,7 +7,23 @@ import { auth, db } from '../firebase';
 export interface Squadra { id: string; nome: string; girone: string; flag?: string }
 export interface PartitaGirone { id: string; giornata: number; casa: string; trasferta: string; data?: string; stadio?: string }
 export interface GiocatoreTennis { nome: string; seed: number | null; naz: string; rank: number | null }
+export interface Pilota { nome: string; cognome: string; team: string; colore?: string }
+export interface GranPremio { id: string; nome: string; nomeEsteso: string; sprint: boolean; data?: string; piloti: Record<string, Pilota> }
+export interface SchedaF1 {
+  qualifica?: { griglia?: (string | null)[] };
+  gara?: { arrivo?: (string | null)[]; bonus?: Record<string, string | number> };
+  sprint?: { top8?: (string | null)[] };
+}
+export interface RisultatoGP {
+  qualifica: { griglia?: string[] };
+  gara: { arrivo?: string[]; bonus?: Record<string, string | number | string[]> };
+  sprint?: { top8?: string[] };
+  classifica: { sid: string; nickname: string; punti: number; pos: number; dettaglio: Record<string, number> }[];
+  scuderie: { nome: string; membri: string[]; punti: number }[];
+}
 export interface Descrittore {
+  /** Solo stagioni di Formula 1 */
+  gp?: GranPremio[];
   tipo: string;
   /** Sorteggio del primo turno (tennis) */
   draw?: { id: string; slotA: string; slotB: string }[];
@@ -91,8 +107,13 @@ export async function leggiRisultati(id: string): Promise<Risultati | null> {
   return s.exists() ? (s.data() as Risultati) : null;
 }
 
-export async function leggiScheda(id: string, sid: string): Promise<Scheda | null> {
-  const s = await getDoc(doc(db(), 'competizioni', id, 'schede', `${sid}__principale`));
+export async function leggiRisultatoGP(id: string, gpId: string): Promise<RisultatoGP | null> {
+  const s = await getDoc(doc(db(), 'competizioni', id, 'risultati', gpId));
+  return s.exists() ? (s.data() as RisultatoGP) : null;
+}
+
+export async function leggiScheda(id: string, sid: string, schedaId = 'principale'): Promise<Scheda | null> {
+  const s = await getDoc(doc(db(), 'competizioni', id, 'schede', `${sid}__${schedaId}`));
   return s.exists() ? (s.data().dati as Scheda) : null;
 }
 

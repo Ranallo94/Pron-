@@ -68,8 +68,10 @@ export async function caricaPacchetto(pacchetto, { emulatore, progetto }) {
   await scrivi(base, c);
   for (const [sid, s] of Object.entries(pacchetto.storici)) await scrivi(`${base}/storici/${sid}`, s);
   for (const [id, s] of Object.entries(pacchetto.schede)) await scrivi(`${base}/schede/${id}`, { ...clone(s), aggiornatoIl: ts(s.aggiornatoIl) });
-  const ris = pacchetto.risultati.ufficiali;
-  await scrivi(`${base}/risultati/ufficiali`, { ...clone(ris), aggiornatoIl: ts(ris.aggiornatoIl) });
+  // Di solito un solo documento ("ufficiali"); Formulito ne ha uno per Gran Premio
+  for (const [doc, ris] of Object.entries(pacchetto.risultati)) {
+    await scrivi(`${base}/risultati/${doc}`, { ...clone(ris), aggiornatoIl: ts(ris.aggiornatoIl) });
+  }
   const cla = pacchetto.classifiche.finale;
   await scrivi(`${base}/classifiche/finale`, { ...clone(cla), aggiornataIl: ts(cla.aggiornataIl) });
   await batch.commit();

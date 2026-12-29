@@ -10,6 +10,8 @@
  *
  * - tipo 'identico' (default): il valore scelto deve coincidere con quello reale.
  * - tipo 'numero': coincidenza numerica (nessun punteggio parziale per lo scarto).
+ * Pari merito: `reale[id + 'Pari']` può elencare altri valori altrettanto giusti (es. più piloti con lo stint
+ * più lungo): chi ne ha scelto uno qualsiasi prende il bonus.
  * Una voce conta solo se SIA il pronostico SIA il reale sono compilati
  * (null / undefined / '' = non compilato, 0 invece è un valore valido).
  */
@@ -29,7 +31,9 @@ export function calcolaPunteggioBonus(pronostico, reale, definizioni) {
     const vero = reale?.[def.id];
     if (!compilato(scelto) || !compilato(vero)) continue;
 
-    const ok = def.tipo === 'numero' ? Number(scelto) === Number(vero) : scelto === vero;
+    const pari = reale?.[def.id + 'Pari'];
+    const ok = def.tipo === 'numero' ? Number(scelto) === Number(vero)
+      : scelto === vero || (Array.isArray(pari) && pari.includes(scelto));
     const punti = ok ? (def.punti ?? def.puntiEsatto ?? 0) : 0;
     dettaglio[def.id] = { ok, punti };
     if (ok) { totale += punti; indovinati++; }

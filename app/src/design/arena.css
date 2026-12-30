@@ -133,20 +133,27 @@ button.bottone.grande { width: 100%; }
 .home .saluto { margin: 2px 0 10px; }
 .eroe.cangurito {
   --blu-bordo: #4f93e6; --arancio: #ffd12e; --su-accento: #04213f; --muto: #cfe6ff; --testo: #fff;
-  position: relative; overflow: hidden; color: var(--testo); padding: 18px 18px 20px; border-radius: 26px;
-  background: radial-gradient(90% 55% at 100% 0%, #2b86e8, transparent 70%), linear-gradient(175deg, #1256ad, #0a3d85 55%, #072c63);
-  box-shadow: 0 30px 46px -30px #000, inset 0 1px 0 rgba(255, 255, 255, .22);
+  position: relative; overflow: hidden; gap: 4px; color: var(--testo); padding: 16px; border-radius: 22px;
+  background: radial-gradient(90% 80% at 100% 0%, #2b86e8, transparent 70%), linear-gradient(175deg, #1256ad, #0a3d85 60%, #072c63);
+  box-shadow: 0 24px 40px -30px #000, inset 0 1px 0 rgba(255, 255, 255, .22);
 }
-.eroe.cangurito > :not(.campo):not(.mascotte) { position: relative; }
-.eroe.cangurito > .campo { position: absolute; left: -30px; bottom: 90px; width: 130%; height: auto; opacity: .13; stroke: #fff; transform: rotate(-7deg); }
-.eroe.cangurito .mascotte { position: absolute; right: 6px; top: 8px; width: 68%; max-width: 270px; height: auto; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .4)); }
-.eroe.cangurito h1 { font-size: clamp(2.3rem, 11.4vw, 3.6rem); margin-top: clamp(190px, 66vw, 290px); }
-.eroe.cangurito .eroe-luogo { color: #3fd0f5; font-weight: 600; margin-top: -6px; }
-.eroe.cangurito .conto b { text-shadow: none; }
-.eroe.cangurito .tabellone-eroe { max-height: 150px; }
-.eroe.cangurito .tabellone-eroe .linee { stroke: rgba(255, 255, 255, .38); }
-.eroe.cangurito .bottone.grande { box-shadow: 0 12px 26px -12px #000; }
-@media (min-width: 560px) { .eroe.cangurito h1 { margin-top: 70px; } .eroe.cangurito .mascotte { width: 250px; max-width: 250px; } .eroe.cangurito .tabellone-eroe { max-height: 220px; } }
+.eroe.cangurito .mascotte { position: absolute; right: 2px; top: 6px; width: 33%; max-width: 140px; height: auto; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .4)); }
+.eroe.cangurito > :not(.mascotte) { position: relative; }
+.eroe.cangurito h3 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.9rem, 8.6vw, 2.4rem); line-height: 1; letter-spacing: -.03em; max-width: 62%; }
+.eroe.cangurito .eroe-luogo { color: #3fd0f5; font-weight: 600; font-size: .88rem; max-width: 60%; }
+.eroe-manca { color: var(--muto); font-size: .9rem; margin-top: 8px; }
+.eroe-manca b { font-family: 'Space Grotesk', sans-serif; font-size: 1.7rem; color: var(--arancio); font-variant-numeric: tabular-nums; }
+.eroe.cangurito .eroe-nota { max-width: none; margin-top: 12px; }
+.eroe.cangurito .bottone.grande { margin-top: 6px; padding: 13px; box-shadow: 0 12px 26px -12px #000; }
+
+/* ── Home: righe compatte e risultati ── */
+.home h2 { text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--testo); margin: 22px 0 10px; }
+.vinti { list-style: none; display: grid; gap: 8px; }
+.vinto { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; border-left: 4px solid var(--arancio); background: var(--blu-superficie); color: var(--testo); text-decoration: none; }
+.vinto span { display: grid; min-width: 0; }
+.vinto small { color: var(--muto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vinto b { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; }
+@media (min-width: 620px) { .vinti { grid-template-columns: 1fr 1fr; } }
 
 /* ── Il marchio è il pulsante del menu ── */
 .logo-bottone { background: color-mix(in srgb, var(--testo) 10%, transparent); padding: 7px; margin: -7px 0 -7px -7px; border-radius: 14px; border: 1px solid var(--blu-bordo); }
@@ -181,3 +188,6 @@ a.logo { color: inherit; text-decoration: none; }
 .menu-piede { margin: 20px 12px 0; }
 
 .passi { padding-left: 20px; display: grid; gap: 4px; }
+.scheda .filtri { flex-wrap: wrap; }
+.scheda .filtri button { background: color-mix(in srgb, var(--testo) 8%, transparent); }
+.scheda .filtri button.attivo { background: var(--arancio); color: var(--su-accento); }

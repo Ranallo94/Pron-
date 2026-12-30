@@ -3,13 +3,19 @@ import { Campo, sportDi, type Sport } from '../design/Campo';
 import { Locandina } from '../design/Locandina';
 import { useVetrina } from '../design/vetrina';
 import { CATALOGO } from '../domain/catalogo';
+import { useSportPreferiti } from '../preferenze';
 
-const FILTRI: [Sport | 'tutti', string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Formula 1']];
+type Filtro = Sport | 'tutti' | 'miei';
+const FILTRI: [Filtro, string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Formula 1']];
 
 export function Esplora() {
   const vetrina = useVetrina();
-  const [filtro, setFiltro] = useState<Sport | 'tutti'>('tutti');
-  const passa = (sport?: string) => filtro === 'tutti' || sportDi(sport) === filtro;
+  const { sport: miei } = useSportPreferiti();
+  const [scelto, setFiltro] = useState<Filtro | null>(null);
+  // Chi ha scelto i suoi sport parte da quelli
+  const filtro: Filtro = scelto ?? (miei?.length ? 'miei' : 'tutti');
+  const filtri: [Filtro, string][] = miei?.length ? [['miei', 'I tuoi'], ...FILTRI] : FILTRI;
+  const passa = (sport?: string) => filtro === 'tutti' || (filtro === 'miei' ? !!miei?.includes(sportDi(sport)) : sportDi(sport) === filtro);
   const elenco = (vetrina ?? []).filter(v => passa(v.comp.sport));
   const attive = elenco.filter(v => !v.comp.archivio);
   const archivi = elenco.filter(v => v.comp.archivio);
@@ -18,7 +24,7 @@ export function Esplora() {
     <section>
       <h1>Esplora</h1>
       <div className="filtri" role="tablist">
-        {FILTRI.map(([k, n]) => (
+        {filtri.map(([k, n]) => (
           <button key={k} role="tab" aria-selected={filtro === k} className={filtro === k ? 'attivo' : ''} onClick={() => setFiltro(k)}>{n}</button>
         ))}
       </div>

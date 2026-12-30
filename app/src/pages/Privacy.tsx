@@ -16,7 +16,7 @@ export function Privacy() {
       <h2>Quali dati raccogliamo</h2>
       <ul>
         <li><strong>Account:</strong> indirizzo email (o quello del tuo account Google, se accedi con Google) e password cifrata. La password non è mai leggibile da noi. Registriamo anche la data in cui dichiari di avere almeno 14 anni e di aver letto questa informativa.</li>
-        <li><strong>Profilo:</strong> il nickname che scegli, visibile agli altri iscritti.</li>
+        <li><strong>Profilo:</strong> il nickname che scegli, visibile agli altri iscritti, e gli eventuali sport preferiti, che vedi solo tu.</li>
         <li><strong>Gioco:</strong> i tuoi pronostici, i punteggi e le tue iscrizioni a competizioni e leghe. Tu scegli se i tuoi pronostici sono visibili agli altri prima della scadenza; alla scadenza diventano visibili agli iscritti alla competizione.</li>
         <li><strong>Notifiche (solo se le attivi):</strong> un codice che identifica il tuo browser e permette di recapitarti gli avvisi, tramite Firebase Cloud Messaging di Google. Si cancella disattivandole, uscendo dall'account o eliminandolo.</li>
       </ul>

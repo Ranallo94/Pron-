@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { Notifiche } from '../notifiche/Notifiche';
+import { SPORT, useSportPreferiti } from '../preferenze';
+import type { Sport } from '../design/Campo';
 import { cambiaNickname, eliminaAccount, esci, giorniAlCambio, messaggioErrore, MSG_NICKNAME, nicknameLibero, REGEX_NICKNAME } from '../auth/servizio';
 
 function CambiaNickname() {
@@ -93,6 +95,31 @@ function EliminaAccount() {
   );
 }
 
+/** Si sceglie toccando: la scelta si salva subito. */
+function SportPreferiti() {
+  const { sport, salva } = useSportPreferiti();
+  const [errore, setErrore] = useState('');
+  const cambia = (s: Sport) => {
+    if (!sport) return;
+    setErrore('');
+    salva(sport.includes(s) ? sport.filter(x => x !== s) : [...sport, s]).catch(e => setErrore(messaggioErrore(e)));
+  };
+  return (
+    <div className="scheda">
+      <strong>I tuoi sport</strong>
+      <span className="muto">Home ed Esplora partono da quelli che scegli. Se non ne scegli nessuno, vedi tutto.</span>
+      <div className="filtri">
+        {SPORT.map(([k, nome]) => (
+          <button key={k} type="button" aria-pressed={!!sport?.includes(k)} className={sport?.includes(k) ? 'attivo' : ''} disabled={!sport} onClick={() => cambia(k)}>
+            {sport?.includes(k) ? '✓ ' : ''}{nome}
+          </button>
+        ))}
+      </div>
+      {errore && <p className="errore" role="alert">{errore}</p>}
+    </div>
+  );
+}
+
 export function Impostazioni() {
   const { stato, utente } = useAuth();
   return (
@@ -108,14 +135,11 @@ export function Impostazioni() {
             </div>
           </div>
           <Notifiche uid={utente.uid} />
+          <SportPreferiti />
           <CambiaNickname />
           <EliminaAccount />
         </>
       )}
-      <ul className="lista">
-        <li className="scheda"><strong>Sport e temi di interesse</strong><span className="muto">Decide cosa vedi in Esplora e in Home.</span></li>
-        <li className="scheda"><strong>Privacy dei pronostici</strong><span className="muto">Chi può vedere la tua schedina prima della scadenza.</span></li>
-      </ul>
       <p className="muto piccolo"><Link to="/privacy">Informativa sulla privacy</Link></p>
     </section>
   );

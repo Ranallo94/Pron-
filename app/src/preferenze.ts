@@ -5,7 +5,7 @@ import { useAuth } from './auth/AuthProvider';
 import { db, firebaseConfigurato } from './firebase';
 import type { Sport } from './design/Campo';
 
-export const SPORT: [Sport, string][] = [['tennis', 'Tennis'], ['calcio', 'Calcio'], ['f1', 'Formula 1']];
+export const SPORT: [Sport, string][] = [['tennis', 'Tennis'], ['calcio', 'Calcio'], ['f1', 'Motori']];
 
 /** null finché non si è letto; elenco vuoto = nessuna preferenza, si vede tutto. */
 export function useSportPreferiti() {

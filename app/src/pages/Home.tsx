@@ -62,7 +62,7 @@ export function Home() {
       <div className="eroe cangurito">
         <img className="mascotte" src={cangurito} alt="" width="628" height="720" />
         <h3>{PROSSIMO.nome}</h3>
-        <p className="eroe-luogo">Melbourne, dal 17 gennaio</p>
+        <p className="eroe-luogo">Australian Open<br />Melbourne, dal 17 gennaio</p>
         <p className="eroe-manca">
           {manca.finito ? 'Il torneo è cominciato' : manca.giorni > 0
             ? <><b>{manca.giorni}</b> {manca.giorni === 1 ? 'giorno' : 'giorni'} al via</>

@@ -58,7 +58,7 @@ export function documento(sorteggio) {
     visibilita: 'pubblica',
     archivio: false,
     pronosticiAperti: Boolean(sorteggio),
-    descrizione: 'Melbourne · tennis, singolare maschile',
+    descrizione: 'Australian Open · singolare maschile',
     dataInizio: '2027-01-17',
     dataFine: '2027-01-31',
     tema: { sfondo: '#0a3d85', superficie: '#1253a8', superficie2: '#1763c4', bordo: '#3a82da', accento: '#ffd12e', suAccento: '#04213f', secondario: '#3fd0f5', testo: '#ffffff', muto: '#bfe0ff' },

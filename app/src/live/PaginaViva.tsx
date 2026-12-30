@@ -81,7 +81,7 @@ export function PaginaViva({ comp, uid }: { comp: Competizione; uid: string }) {
       <header className="torneo-testa">
         {comp.id === 'australian-open-2027' && <img src={cangurito} alt="" width="628" height="720" />}
         <h1>{comp.nome}</h1>
-        <p>Melbourne<br />dal 17 al 31 gennaio</p>
+        <p>Australian Open<br />Melbourne, 17–31 gennaio</p>
         {scadenza && (
           <p className="torneo-scadenza">
             {Date.now() >= scadenza.getTime() ? 'Pronostici chiusi' : 'Pronostici entro'}

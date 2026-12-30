@@ -17,7 +17,7 @@ export function Locandina({ v }: { v: Vetrina }) {
       <Campo sport={sportDi(comp.sport)} />
       <div className="locandina-testa">
         <h3>{comp.nome}</h3>
-        <p>{comp.archivio ? `${comp.numeri?.partecipanti ?? voci.length} in gara` : comp.descrizione}</p>
+        <p>{comp.archivio ? `${comp.numeri?.partecipanti ?? voci.length} in gara` : comp.id === 'australian-open-2027' ? 'Australian Open, singolare maschile' : comp.descrizione}</p>
       </div>
       {voci.length >= 3 && (
         <ol className="gradini">

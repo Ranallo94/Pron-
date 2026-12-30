@@ -3,10 +3,10 @@ import { Campo, sportDi, type Sport } from '../design/Campo';
 import { Locandina } from '../design/Locandina';
 import { useVetrina } from '../design/vetrina';
 import { CATALOGO } from '../domain/catalogo';
-import { useSportPreferiti } from '../preferenze';
+import { SPORT, useSportPreferiti } from '../preferenze';
 
 type Filtro = Sport | 'tutti' | 'miei';
-const FILTRI: [Filtro, string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Formula 1']];
+const FILTRI: [Filtro, string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Motori']];
 
 export function Esplora() {
   const vetrina = useVetrina();
@@ -34,14 +34,22 @@ export function Esplora() {
       {archivi.length > 0 && <><h2>Già disputate</h2><div className="scaffale">{archivi.map(v => <Locandina key={v.comp.id} v={v} />)}</div></>}
 
       <h2>In cantiere</h2>
-      <ul className="cantiere">
-        {CATALOGO.filter(c => passa(c.sport)).map(c => (
-          <li key={c.id}>
-            <Campo sport={sportDi(c.sport)} />
-            <div><strong>{c.nome}</strong><span className="muto">{c.descrizione}</span></div>
-          </li>
-        ))}
-      </ul>
+      {SPORT.map(([sport, nome]) => {
+        const voci = CATALOGO.filter(c => c.sport === sport && passa(c.sport));
+        return voci.length > 0 && (
+          <div key={sport}>
+            <h3 className="cantiere-sport">{nome}</h3>
+            <ul className="cantiere">
+              {voci.map(c => (
+                <li key={c.id}>
+                  <Campo sport={c.sport} />
+                  <div><strong>{c.nome}</strong><span className="muto">{c.descrizione}</span></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </section>
   );
 }

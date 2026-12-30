@@ -1,11 +1,12 @@
 import { CIRCUITI } from '../formulito/originale/circuiti.js';
 
+// "f1" raccoglie tutti i motori (Formula 1 e MotoGP): il codice resta quello delle preferenze già salvate
 /** Il terreno di gioco di ogni sport, a sole linee: è il disegno che distingue una locandina dall'altra. */
 export type Sport = 'calcio' | 'tennis' | 'f1';
 
 export const sportDi = (sport?: string): Sport => {
   const s = sport?.toLowerCase() ?? '';
-  return s === 'tennis' ? 'tennis' : s.startsWith('formula') ? 'f1' : 'calcio';
+  return s === 'tennis' ? 'tennis' : s.startsWith('formula') || s.startsWith('moto') || s === 'f1' ? 'f1' : 'calcio';
 };
 
 function pista(id: string) {

@@ -1,4 +1,4 @@
-/** Gli sport scelti in Impostazioni: stanno in utenti/{uid}.sportPreferiti e filtrano Home ed Esplora. */
+/** Gli sport scelti in Impostazioni: stanno in utenti/{uid}.sportPreferiti e vengono per primi in Home ed Esplora. */
 import { useEffect, useState } from 'react';
 import { doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { useAuth } from './auth/AuthProvider';
@@ -7,7 +7,7 @@ import type { Sport } from './design/Campo';
 
 export const SPORT: [Sport, string][] = [['tennis', 'Tennis'], ['calcio', 'Calcio'], ['f1', 'Motori']];
 
-/** null finché non si è letto; elenco vuoto = nessuna preferenza, si vede tutto. */
+/** null finché non si è letto; elenco vuoto = nessuna preferenza. */
 export function useSportPreferiti() {
   const { utente } = useAuth();
   const uid = utente?.uid;

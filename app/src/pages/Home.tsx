@@ -7,6 +7,7 @@ import { leggiIscrizione, type StatoIscrizione } from '../live/dati';
 import { sportDi } from '../design/Campo';
 import { useVetrina, type Vetrina } from '../design/vetrina';
 import { useSportPreferiti } from '../preferenze';
+import { primaIPreferiti } from '../ordine';
 import cangurito from '../design/cangurito.webp';
 
 /** Prossimo appuntamento annunciato: il tabellone principale degli Australian Open (11:00 a Melbourne). */
@@ -48,7 +49,7 @@ export function Home() {
   const aperta = vetrina?.find(v => v.comp.id === PROSSIMO.id);
   const altre = vetrina?.filter(v => !v.comp.archivio && v.comp.id !== PROSSIMO.id) ?? [];
   const archivio = vetrina?.filter(v => v.comp.archivio) ?? [];
-  const scelte = sport?.length ? archivio.filter(v => sport.includes(sportDi(v.comp.sport))) : archivio;
+  const ordinate = primaIPreferiti(archivio, sport, v => sportDi(v.comp.sport));
   const mie = vetrina?.filter(v => v.mia) ?? [];
   const podi = mie.filter(v => v.mia!.posizione <= 3).length;
   const { frase, bottone } = azione(iscrizione, !!aperta?.comp.descrittore.draw?.length);
@@ -87,10 +88,7 @@ export function Home() {
 
       <h2>Chi ha vinto</h2>
       {vetrina === null && <div className="locandina attesa" aria-label="Caricamento" />}
-      <ul className="vinti">{scelte.map(v => <li key={v.comp.id}><Riga v={v} /></li>)}</ul>
-      {vetrina !== null && scelte.length < archivio.length && (
-        <p className="muto piccolo">Vedi solo i tuoi sport. <Link to="/impostazioni">Cambia</Link></p>
-      )}
+      <ul className="vinti">{ordinate.map(v => <li key={v.comp.id}><Riga v={v} /></li>)}</ul>
     </section>
   );
 }

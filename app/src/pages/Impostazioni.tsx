@@ -107,7 +107,7 @@ function SportPreferiti() {
   return (
     <div className="scheda">
       <strong>I tuoi sport</strong>
-      <span className="muto">Home ed Esplora partono da quelli che scegli. Se non ne scegli nessuno, vedi tutto.</span>
+      <span className="muto">In Home ed Esplora i tornei di questi sport vengono per primi. Gli altri restano sotto.</span>
       <div className="filtri">
         {SPORT.map(([k, nome]) => (
           <button key={k} type="button" aria-pressed={!!sport?.includes(k)} className={sport?.includes(k) ? 'attivo' : ''} disabled={!sport} onClick={() => cambia(k)}>

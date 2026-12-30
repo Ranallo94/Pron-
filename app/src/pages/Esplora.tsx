@@ -4,19 +4,16 @@ import { Locandina } from '../design/Locandina';
 import { useVetrina } from '../design/vetrina';
 import { CATALOGO } from '../domain/catalogo';
 import { SPORT, useSportPreferiti } from '../preferenze';
+import { primaIPreferiti } from '../ordine';
 
-type Filtro = Sport | 'tutti' | 'miei';
-const FILTRI: [Filtro, string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Motori']];
+const FILTRI: [Sport | 'tutti', string][] = [['tutti', 'Tutti'], ['calcio', 'Calcio'], ['tennis', 'Tennis'], ['f1', 'Motori']];
 
 export function Esplora() {
   const vetrina = useVetrina();
   const { sport: miei } = useSportPreferiti();
-  const [scelto, setFiltro] = useState<Filtro | null>(null);
-  // Chi ha scelto i suoi sport parte da quelli
-  const filtro: Filtro = scelto ?? (miei?.length ? 'miei' : 'tutti');
-  const filtri: [Filtro, string][] = miei?.length ? [['miei', 'I tuoi'], ...FILTRI] : FILTRI;
-  const passa = (sport?: string) => filtro === 'tutti' || (filtro === 'miei' ? !!miei?.includes(sportDi(sport)) : sportDi(sport) === filtro);
-  const elenco = (vetrina ?? []).filter(v => passa(v.comp.sport));
+  const [filtro, setFiltro] = useState<Sport | 'tutti'>('tutti');
+  const passa = (sport?: string) => filtro === 'tutti' || sportDi(sport) === filtro;
+  const elenco = primaIPreferiti((vetrina ?? []).filter(v => passa(v.comp.sport)), miei, v => sportDi(v.comp.sport));
   const attive = elenco.filter(v => !v.comp.archivio);
   const archivi = elenco.filter(v => v.comp.archivio);
 
@@ -24,7 +21,7 @@ export function Esplora() {
     <section>
       <h1>Esplora</h1>
       <div className="filtri" role="tablist">
-        {filtri.map(([k, n]) => (
+        {FILTRI.map(([k, n]) => (
           <button key={k} role="tab" aria-selected={filtro === k} className={filtro === k ? 'attivo' : ''} onClick={() => setFiltro(k)}>{n}</button>
         ))}
       </div>
@@ -34,7 +31,7 @@ export function Esplora() {
       {archivi.length > 0 && <><h2>Già disputate</h2><div className="scaffale">{archivi.map(v => <Locandina key={v.comp.id} v={v} />)}</div></>}
 
       <h2>In cantiere</h2>
-      {SPORT.map(([sport, nome]) => {
+      {primaIPreferiti(SPORT, miei, ([s]) => s).map(([sport, nome]) => {
         const voci = CATALOGO.filter(c => c.sport === sport && passa(c.sport));
         return voci.length > 0 && (
           <div key={sport}>
